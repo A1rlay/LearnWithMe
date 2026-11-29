@@ -69,18 +69,31 @@ export function TerminationClient({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const current = words[index];
+  // Bumped by "Play again" so the first word reloads even when the index doesn't change (1-word sets).
+  const [round, setRound] = useState(0);
 
+  const current = words[index];
+  const word = current?.word;
+
+  // Per-word state is reset where the word changes (resetWord); the effect only fetches.
   useEffect(() => {
-    if (!current) return;
-    setPhase("loading");
-    setSelected(null);
-    setAudioUrl(null);
-    fetchAudioUrl(current.word).then((url) => {
+    if (!word) return;
+    let live = true;
+    fetchAudioUrl(word).then((url) => {
+      if (!live) return;
       setAudioUrl(url);
       setPhase("ready");
     });
-  }, [index, current?.id]);
+    return () => {
+      live = false;
+    };
+  }, [index, round, word]);
+
+  function resetWord() {
+    setPhase("loading");
+    setSelected(null);
+    setAudioUrl(null);
+  }
 
   function playAudio() {
     if (audioRef.current) {
@@ -107,15 +120,17 @@ export function TerminationClient({
         answers.map((a) => ({ wordId: a.word.id, answer: a.selected })),
       );
     } else {
+      resetWord();
       setIndex((i) => i + 1);
     }
   }
 
   function handlePlayAgain() {
+    resetWord();
     setIndex(0);
     setScore(0);
     setAnswers([]);
-    setPhase("loading");
+    setRound((r) => r + 1);
   }
 
   // ── Review screen ────────────────────────────────────────────────────────────
