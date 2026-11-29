@@ -26,7 +26,7 @@ function revalidateQM() {
 }
 
 export async function createQMTopicAction(formData: FormData) {
-  const { subjectId, skillIds } = subjectAndSkills(formData);
+  const { subjectId, skillIds, sectionId } = subjectAndSkills(formData);
   const session = await requireSubjectEditor(subjectId);
   await assertSubjectOffers(subjectId, "QUIZ");
   const topic = await adminCreateQMTopic({
@@ -37,13 +37,13 @@ export async function createQMTopicAction(formData: FormData) {
     order: int(formData, "order"),
     subjectId,
   });
-  await setActivitySubjectAndSkills("qmTopic", topic.id, subjectId, skillIds);
+  await setActivitySubjectAndSkills("qmTopic", topic.id, subjectId, skillIds, sectionId);
   revalidateQM();
   redirect(`/admin/question-maker?subject=${subjectId}`);
 }
 
 export async function updateQMTopicAction(id: string, formData: FormData) {
-  const { subjectId, skillIds } = subjectAndSkills(formData);
+  const { subjectId, skillIds, sectionId } = subjectAndSkills(formData);
   await requireEditorOf({ kind: "qmTopic", id });
   await requireSubjectEditor(subjectId);
   await adminUpdateQMTopic(id, {
@@ -52,7 +52,7 @@ export async function updateQMTopicAction(id: string, formData: FormData) {
     description: str(formData, "description"),
     order: int(formData, "order"),
   });
-  await setActivitySubjectAndSkills("qmTopic", id, subjectId, skillIds);
+  await setActivitySubjectAndSkills("qmTopic", id, subjectId, skillIds, sectionId);
   revalidateQM();
   redirect(`/admin/question-maker?subject=${subjectId}`);
 }

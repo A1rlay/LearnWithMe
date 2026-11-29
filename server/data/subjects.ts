@@ -46,6 +46,7 @@ export async function getSubjectForLearner(id: string, includeHidden = false) {
     where: includeHidden ? { id } : { id, ...VISIBLE },
     include: {
       skills: { orderBy: [{ order: "asc" }, { name: "asc" }] },
+      sections: { orderBy: [{ order: "asc" }, { name: "asc" }], select: { id: true, name: true } },
       topics: {
         orderBy: { title: "asc" },
         include: {
@@ -112,7 +113,8 @@ type Owned =
   | { kind: "qmAnswer"; id: string }
   | { kind: "spellSet"; id: string }
   | { kind: "spellWord"; id: string }
-  | { kind: "skill"; id: string };
+  | { kind: "skill"; id: string }
+  | { kind: "section"; id: string };
 
 /**
  * Resolves the subject that owns a record, starting from the record itself —
@@ -155,6 +157,8 @@ export async function subjectIdOf(target: Owned): Promise<string | null> {
       )?.set.subjectId ?? null;
     case "skill":
       return (await prisma.skill.findUnique({ where: { id: target.id }, select: { subjectId: true } }))?.subjectId ?? null;
+    case "section":
+      return (await prisma.section.findUnique({ where: { id: target.id }, select: { subjectId: true } }))?.subjectId ?? null;
   }
 }
 
@@ -184,6 +188,10 @@ export async function adminGetSubject(id: string) {
         orderBy: { assignedAt: "asc" },
       },
       skills: { orderBy: [{ order: "asc" }, { name: "asc" }] },
+      sections: {
+        orderBy: [{ order: "asc" }, { name: "asc" }],
+        include: { _count: { select: { topics: true, qmTopics: true, spellSets: true } } },
+      },
     },
   });
 }
@@ -260,6 +268,25 @@ export async function deleteSkill(id: string) {
   return prisma.skill.delete({ where: { id } });
 }
 
+// ─── Sections (a subject's inner topics) ──────────────────────────────────────
+
+export const SECTION_NAME_LEN = 80;
+export const SECTION_DESC_LEN = 300;
+
+export async function createSection(subjectId: string, name: string, description: string | null) {
+  const max = await prisma.section.aggregate({ where: { subjectId }, _max: { order: true } });
+  return prisma.section.create({ data: { subjectId, name, description, order: (max._max.order ?? -1) + 1 } });
+}
+
+export async function updateSection(id: string, data: { name: string; description: string | null }) {
+  return prisma.section.update({ where: { id }, data });
+}
+
+/** Activities in it fall back to "no section"; roadmap steps for it are removed (FKs). */
+export async function deleteSection(id: string) {
+  return prisma.section.delete({ where: { id } });
+}
+
 // ─── Activity subject + skill tags ────────────────────────────────────────────
 
 export type ActivityKind = "topic" | "qmTopic" | "spellSet";
@@ -295,6 +322,7 @@ export async function setActivitySubjectAndSkills(
   id: string,
   subjectId: string,
   skillIds: string[],
+  sectionId: string | null = null,
 ) {
   // Moving an activity into another subject needs that subject to offer the kind.
   // Staying put is always allowed, so turning a kind off never blocks editing.
@@ -304,6 +332,11 @@ export async function setActivitySubjectAndSkills(
     select: { id: true },
   });
   const ids = valid.map((s) => s.id);
+  // A section from another subject (or a stale id) becomes "no section".
+  const section = sectionId
+    ? await prisma.section.findFirst({ where: { id: sectionId, subjectId }, select: { id: true } })
+    : null;
+  const data = { subjectId, sectionId: section?.id ?? null };
 
   await prisma.$transaction(async (tx) => {
     // Serialise concurrent saves of the same activity (double-submit) so the
@@ -314,15 +347,15 @@ export async function setActivitySubjectAndSkills(
 
     if (kind === "topic") {
       await tx.topicSkill.deleteMany({ where: { topicId: id } });
-      await tx.topic.update({ where: { id }, data: { subjectId } });
+      await tx.topic.update({ where: { id }, data });
       if (ids.length) await tx.topicSkill.createMany({ data: ids.map((skillId) => ({ topicId: id, skillId, subjectId })), skipDuplicates: true });
     } else if (kind === "qmTopic") {
       await tx.qMTopicSkill.deleteMany({ where: { topicId: id } });
-      await tx.qMTopic.update({ where: { id }, data: { subjectId } });
+      await tx.qMTopic.update({ where: { id }, data });
       if (ids.length) await tx.qMTopicSkill.createMany({ data: ids.map((skillId) => ({ topicId: id, skillId, subjectId })), skipDuplicates: true });
     } else {
       await tx.spellRightSetSkill.deleteMany({ where: { setId: id } });
-      await tx.spellRightSet.update({ where: { id }, data: { subjectId } });
+      await tx.spellRightSet.update({ where: { id }, data });
       if (ids.length) await tx.spellRightSetSkill.createMany({ data: ids.map((skillId) => ({ setId: id, skillId, subjectId })), skipDuplicates: true });
     }
   });
@@ -344,6 +377,7 @@ export async function getEditableSubjectsWithSkills(
       id: true,
       name: true,
       skills: { orderBy: [{ order: "asc" }, { name: "asc" }], select: { id: true, name: true } },
+      sections: { orderBy: [{ order: "asc" }, { name: "asc" }], select: { id: true, name: true } },
     },
   });
 }

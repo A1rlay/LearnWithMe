@@ -25,7 +25,7 @@ function revalidateSR(setId?: string) {
 // ─── Sets ─────────────────────────────────────────────────────────────────────
 
 export async function createSpellRightSetAction(formData: FormData) {
-  const { subjectId, skillIds } = subjectAndSkills(formData);
+  const { subjectId, skillIds, sectionId } = subjectAndSkills(formData);
   const session = await requireSubjectEditor(subjectId);
   await assertSubjectOffers(subjectId, "SPELLING");
   const mode = formData.get("mode")?.toString() as SpellRightMode;
@@ -39,13 +39,13 @@ export async function createSpellRightSetAction(formData: FormData) {
     order: int(formData, "order"),
     subjectId,
   });
-  await setActivitySubjectAndSkills("spellSet", set.id, subjectId, skillIds);
+  await setActivitySubjectAndSkills("spellSet", set.id, subjectId, skillIds, sectionId);
   revalidateSR();
   redirect(`/admin/spell-right/${set.id}/words`);
 }
 
 export async function updateSpellRightSetAction(id: string, formData: FormData) {
-  const { subjectId, skillIds } = subjectAndSkills(formData);
+  const { subjectId, skillIds, sectionId } = subjectAndSkills(formData);
   await requireEditorOf({ kind: "spellSet", id });
   await requireSubjectEditor(subjectId);
   await adminUpdateSpellRightSet(id, {
@@ -54,7 +54,7 @@ export async function updateSpellRightSetAction(id: string, formData: FormData) 
     description: str(formData, "description"),
     order: int(formData, "order"),
   });
-  await setActivitySubjectAndSkills("spellSet", id, subjectId, skillIds);
+  await setActivitySubjectAndSkills("spellSet", id, subjectId, skillIds, sectionId);
   revalidateSR(id);
   redirect(`/admin/spell-right?subject=${subjectId}`);
 }

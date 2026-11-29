@@ -26,6 +26,19 @@ Source of truth: `prisma/schema.prisma`. This file records the *why*.
 - Tags are on the activity *container*, not each question: far less authoring work, and it is
   the "which objective does this activity serve" link the pedagogy review asked for.
 
+## Sections and roadmaps (PRD-expert-roadmaps)
+- `Section` belongs to one subject; `(subjectId, name)` unique; deleting the subject cascades.
+- `Topic`, `QMTopic`, `SpellRightSet` have an optional `sectionId` with a **plain** FK
+  (`ON DELETE SET NULL`). A composite `(sectionId, subjectId)` FK like the skill tags would set
+  `subjectId` to null too on delete, and Prisma can't express Postgres's column-list
+  `SET NULL (col)`. So "the section belongs to the activity's subject" is **app-only**:
+  `setActivitySubjectAndSkills` drops a section from another subject and rewrites it whenever the
+  subject changes.
+- `RoadmapStep(subjectId, userId, sectionId)` uses two composite FKs: `(subjectId, userId) →
+  SubjectExpert` and `(sectionId, subjectId) → Section(id, subjectId)`, both cascading. The store
+  refuses a step from another subject, and unassigning an expert or deleting a section removes
+  their steps. `order` is renumbered 0..n on every move, under a row lock on the SubjectExpert.
+
 ## Answers used for the radar
 | Source | Table | Graded where |
 |---|---|---|
