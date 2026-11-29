@@ -3,6 +3,9 @@
 import { useActionState, useState } from "react";
 
 import { signupAction, type SignupState } from "@/app/login/actions";
+import Link from "next/link";
+
+import { MIN_AGE } from "@/components/legal/legal-page";
 import { Spinner } from "@/components/ui/spinner";
 
 export function SignupForm() {
@@ -54,6 +57,11 @@ export function SignupForm() {
       <button type="submit" disabled={pending} className="btn btn-primary mt-2 w-full py-3">
         {pending ? <><Spinner />Creating your account…</> : "Create account"}
       </button>
+      <p className="text-center text-xs leading-relaxed text-subtle">
+        By joining you confirm you&apos;re {MIN_AGE} or older (under 18: with a parent or guardian&apos;s okay) and agree to the{" "}
+        <Link href="/rules" className="text-muted underline hover:text-fg">Community rules</Link> and{" "}
+        <Link href="/privacy" className="text-muted underline hover:text-fg">Privacy</Link> notice.
+      </p>
     </form>
   );
 }

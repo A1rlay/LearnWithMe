@@ -99,7 +99,7 @@ export function QuizClient({ topic, topicId }: Props) {
         <p className="eyebrow">
           Question {step + 1}
         </p>
-        <h2 className="mt-2 text-2xl font-bold text-fg">{current.prompt}</h2>
+        <h2 className="mt-2 whitespace-pre-wrap text-2xl font-bold text-fg">{current.prompt}</h2>
         <HintToggle key={current.id} hint={current.hint} />
       </div>
 
@@ -677,7 +677,7 @@ function QuestionReview({ index, scored }: { index: number; scored: ScoredAnswer
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-text">
             {index + 1}. {question.type.replace("_", " ")}
           </p>
-          <p className="mt-1 font-semibold text-fg">{question.prompt}</p>
+          <p className="mt-1 whitespace-pre-wrap font-semibold text-fg">{question.prompt}</p>
         </div>
         {isCorrect === true && (
           <span className="shrink-0 rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-accent-text">
