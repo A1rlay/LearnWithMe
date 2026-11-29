@@ -5,12 +5,13 @@ import { SkillRadar } from "@/components/progress/skill-radar";
 import { BackLink } from "@/components/ui/nav-link";
 import { isStaffViewer } from "@/lib/auth";
 import { getSession } from "@/lib/session";
+import { getDoneActivityIds } from "@/server/data/activity-done";
 import { getSkillProgress } from "@/server/data/skill-progress";
 import { getSubjectExperts } from "@/server/data/experts";
 import { getSubjectForLearner } from "@/server/data/subjects";
 import { Avatar } from "@/components/people/avatar";
 
-type Props = { params: Promise<{ subjectId: string }>; searchParams: Promise<{ level?: string }> };
+type Props = { params: Promise<{ subjectId: string }>; searchParams: Promise<{ level?: string; section?: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { subjectId } = await params;
@@ -20,16 +21,18 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function SubjectPage({ params, searchParams }: Props) {
   const { subjectId } = await params;
-  const { level: levelParam } = await searchParams;
+  const { level: levelParam, section: sectionParam } = await searchParams;
   const session = await getSession();
   const isStaff = await isStaffViewer();
   const subject = await getSubjectForLearner(subjectId, isStaff);
   if (!subject) notFound();
 
-  const [progress, experts] = await Promise.all([
+  const [progress, experts, done] = await Promise.all([
     session ? getSkillProgress(session.userId).then((all) => all.find((p) => p.subjectId === subject.id)) : undefined,
     getSubjectExperts(subject.id, subject.activityTypes),
+    session ? getDoneActivityIds(session.userId, subject.id) : new Set<string>(),
   ]);
+  const sectionName = new Map(subject.sections.map((x) => [x.id, x.name]));
   // "by <name>" only while the author still teaches this subject.
   const expertById = new Map(experts.map((e) => [e.id, e]));
   const author = (id: string | null) => (id ? (expertById.get(id) ?? null) : null);
@@ -48,6 +51,9 @@ export default async function SubjectPage({ params, searchParams }: Props) {
         meta: [t.level, `${t._count.videos} video${t._count.videos === 1 ? "" : "s"}`].filter(Boolean).join(" · "),
         skills: t.skills.map((k) => k.skill.name),
         author: author(t.createdById),
+        sectionId: t.sectionId,
+        section: t.sectionId ? (sectionName.get(t.sectionId) ?? null) : null,
+        done: done.has(t.id),
       })),
     },
     {
@@ -63,6 +69,9 @@ export default async function SubjectPage({ params, searchParams }: Props) {
         meta: [t.level, `${t._count.questions} question${t._count.questions === 1 ? "" : "s"}`].filter(Boolean).join(" · "),
         skills: t.skills.map((k) => k.skill.name),
         author: author(t.createdById),
+        sectionId: t.sectionId,
+        section: t.sectionId ? (sectionName.get(t.sectionId) ?? null) : null,
+        done: done.has(t.id),
       })),
     },
     {
@@ -78,6 +87,9 @@ export default async function SubjectPage({ params, searchParams }: Props) {
         meta: [s.level, s.mode === "TERMINATION" ? "Listening" : "Speaking", `${s._count.words} word${s._count.words === 1 ? "" : "s"}`].filter(Boolean).join(" · "),
         skills: s.skills.map((k) => k.skill.name),
         author: author(s.createdById),
+        sectionId: s.sectionId,
+        section: s.sectionId ? (sectionName.get(s.sectionId) ?? null) : null,
+        done: done.has(s.id),
       })),
     },
   ].filter((g) => g.items.length > 0 && subject.activityTypes.includes(g.type as (typeof subject.activityTypes)[number]));
@@ -88,9 +100,29 @@ export default async function SubjectPage({ params, searchParams }: Props) {
     (a, b) => a.localeCompare(b, undefined, { numeric: true }),
   );
   const level = levels.find((l) => norm(l) === norm(levelParam ?? null)) ?? null;
-  const shown = level
-    ? groups.map((g) => ({ ...g, items: g.items.filter((i) => norm(i.level) === norm(level)) })).filter((g) => g.items.length > 0)
-    : groups;
+
+  // Section filter: only sections that have at least one activity of a kind this subject offers.
+  const inUse = new Map<string, number>();
+  for (const it of groups.flatMap((g) => g.items)) if (it.sectionId) inUse.set(it.sectionId, (inUse.get(it.sectionId) ?? 0) + 1);
+  const sections = subject.sections.filter((x) => inUse.has(x.id));
+  const section = sections.find((x) => x.id === sectionParam) ?? null;
+
+  const shown = groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => (!level || norm(i.level) === norm(level)) && (!section || i.sectionId === section.id)),
+    }))
+    .filter((g) => g.items.length > 0);
+  // Filter links keep the other filter.
+  const href = (p: { level?: string | null; section?: string | null }) => {
+    const q = new URLSearchParams();
+    const l = p.level === undefined ? level : p.level;
+    const x = p.section === undefined ? section?.id : p.section;
+    if (l) q.set("level", l);
+    if (x) q.set("section", x);
+    const qs = q.toString();
+    return `/subjects/${subject.id}${qs ? `?${qs}` : ""}`;
+  };
 
   const skillsCard = (
     <aside aria-labelledby="my-skills-h" className="card p-5">
@@ -165,16 +197,36 @@ export default async function SubjectPage({ params, searchParams }: Props) {
             </section>
           )}
 
+          {sections.length > 0 && (
+            <nav aria-label="Filter by section" className="-mb-4 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs text-subtle">Section</span>
+              <Link href={href({ section: null })} aria-current={!section ? "page" : undefined} className={`chip ${!section ? "border-accent-text/60 bg-accent/25 text-fg" : "hover:text-fg"}`}>
+                All
+              </Link>
+              {sections.map((x) => (
+                <Link
+                  key={x.id}
+                  href={href({ section: x.id })}
+                  aria-current={section?.id === x.id ? "page" : undefined}
+                  className={`chip ${section?.id === x.id ? "border-accent-text/60 bg-accent/25 text-fg" : "hover:text-fg"}`}
+                >
+                  {x.name}
+                  <span className="ml-1.5 text-subtle tabular-nums">{inUse.get(x.id)}</span>
+                </Link>
+              ))}
+            </nav>
+          )}
+
           {levels.length > 1 && (
             <nav aria-label="Filter by level" className="-mb-4 flex flex-wrap items-center gap-2">
               <span className="mr-1 text-xs text-subtle">Level</span>
-              <Link href={`/subjects/${subject.id}`} aria-current={!level ? "page" : undefined} className={`chip ${!level ? "border-accent-text/60 bg-accent/25 text-fg" : "hover:text-fg"}`}>
+              <Link href={href({ level: null })} aria-current={!level ? "page" : undefined} className={`chip ${!level ? "border-accent-text/60 bg-accent/25 text-fg" : "hover:text-fg"}`}>
                 All
               </Link>
               {levels.map((l) => (
                 <Link
                   key={l}
-                  href={`/subjects/${subject.id}?level=${encodeURIComponent(l)}`}
+                  href={href({ level: l })}
                   aria-current={level === l ? "page" : undefined}
                   className={`chip ${level === l ? "border-accent-text/60 bg-accent/25 text-fg" : "hover:text-fg"}`}
                 >
@@ -187,6 +239,10 @@ export default async function SubjectPage({ params, searchParams }: Props) {
           {groups.length === 0 ? (
             <div className="card p-10 text-center text-sm text-muted">
               The expert is still preparing activities for this subject.
+            </div>
+          ) : shown.length === 0 ? (
+            <div className="card p-10 text-center text-sm text-muted">
+              Nothing matches both filters. <Link href={href({ level: null, section: null })} className="text-accent-text hover:underline">Show everything</Link>
             </div>
           ) : (
             shown.map((g) => (
@@ -201,9 +257,14 @@ export default async function SubjectPage({ params, searchParams }: Props) {
                       <Link href={it.href} className="card card-interactive group flex h-full flex-col gap-3 p-5">
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="font-semibold text-fg">{it.title}</h3>
-                          <span aria-hidden="true" className="text-subtle transition-colors group-hover:text-accent-text">→</span>
+                          {it.done ? (
+                            <span className="shrink-0 text-xs font-medium text-success">✓ Done</span>
+                          ) : (
+                            <span aria-hidden="true" className="text-subtle transition-colors group-hover:text-accent-text">→</span>
+                          )}
                         </div>
                         <p className="text-xs text-subtle">
+                          {it.section && !section ? `${it.section} · ` : ""}
                           {it.meta}
                           {it.author && experts.length > 1 ? ` · by ${it.author.name}` : ""}
                         </p>
