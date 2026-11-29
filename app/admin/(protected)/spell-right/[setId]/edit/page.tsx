@@ -82,6 +82,7 @@ export default async function EditSpellRightSetPage({ params }: Props) {
           subjects={subjects}
           defaultSubjectId={set.subjectId}
           defaultSkillIds={set.skills.map((k) => k.skillId)}
+          defaultSectionId={set.sectionId}
         />
 
         <div className="flex gap-3 pt-2">

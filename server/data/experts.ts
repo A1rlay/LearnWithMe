@@ -15,6 +15,9 @@ export const QUALIFICATION_LEN = 120;
 export const HEADLINE_LEN = 80;
 export const ABOUT_LEN = 1000;
 export const NOTE_LEN = 500;
+export const STEP_NOTE_LEN = 200;
+export const STAGE_LEN = 40;
+export const ROADMAP_MAX = 40;
 
 /** Experts shown in "Taught by" on the subject page, with how many activities each made there. */
 export async function getSubjectExperts(subjectId: string, kinds: ActivityType[]) {
@@ -66,6 +69,10 @@ export async function getExpertPage(subjectId: string, username: string, include
       qualifications: true,
       acceptingLearners: true,
       assignedAt: true,
+      roadmap: {
+        orderBy: { order: "asc" },
+        select: { note: true, stage: true, section: { select: { id: true, name: true, description: true } } },
+      },
       subject: { select: { id: true, name: true, activityTypes: true } },
       user: {
         select: {
@@ -90,21 +97,21 @@ export async function getExpertPage(subjectId: string, username: string, include
       ? prisma.topic.findMany({
           where: by,
           orderBy: { title: "asc" },
-          select: { id: true, title: true, level: true, _count: { select: { videos: true } }, skills: { select: { skill: { select: { name: true } } } } },
+          select: { id: true, title: true, level: true, sectionId: true, _count: { select: { videos: true } }, skills: { select: { skill: { select: { name: true } } } } },
         })
       : [],
     kinds.includes("QUIZ")
       ? prisma.qMTopic.findMany({
           where: by,
           orderBy: [{ order: "asc" }, { title: "asc" }],
-          select: { id: true, title: true, level: true, _count: { select: { questions: true } }, skills: { select: { skill: { select: { name: true } } } } },
+          select: { id: true, title: true, level: true, sectionId: true, _count: { select: { questions: true } }, skills: { select: { skill: { select: { name: true } } } } },
         })
       : [],
     kinds.includes("SPELLING")
       ? prisma.spellRightSet.findMany({
           where: by,
           orderBy: [{ mode: "asc" }, { order: "asc" }],
-          select: { id: true, title: true, level: true, mode: true, _count: { select: { words: true } }, skills: { select: { skill: { select: { name: true } } } } },
+          select: { id: true, title: true, level: true, mode: true, sectionId: true, _count: { select: { words: true } }, skills: { select: { skill: { select: { name: true } } } } },
         })
       : [],
   ]);
@@ -172,4 +179,68 @@ export async function creditUnattributed(subjectId: string, expertId: string): P
     prisma.spellRightSet.updateMany({ where: w, data: d }),
   ]);
   return a.count + b.count + c.count;
+}
+
+// ─── Roadmaps (PRD-expert-roadmaps) ───────────────────────────────────────────
+// Every write is scoped to (subjectId, the signed-in expert), so nobody edits another expert's roadmap.
+
+export async function getMyRoadmap(subjectId: string, userId: string) {
+  return prisma.roadmapStep.findMany({
+    where: { subjectId, userId },
+    orderBy: { order: "asc" },
+    select: { sectionId: true, note: true, stage: true, section: { select: { name: true } } },
+  });
+}
+
+async function isExpert(subjectId: string, userId: string) {
+  return (await prisma.subjectExpert.count({ where: { subjectId, userId, user: STAFF } })) > 0;
+}
+
+/** Appends a section to the expert's roadmap. No-op if it's already there or from another subject. */
+export async function addRoadmapStep(subjectId: string, userId: string, sectionId: string) {
+  if (!(await isExpert(subjectId, userId))) return;
+  const section = await prisma.section.count({ where: { id: sectionId, subjectId } });
+  if (!section) return;
+  const agg = await prisma.roadmapStep.aggregate({ where: { subjectId, userId }, _max: { order: true }, _count: true });
+  if (agg._count >= ROADMAP_MAX) return;
+  await prisma.roadmapStep.createMany({
+    data: [{ subjectId, userId, sectionId, order: (agg._max.order ?? -1) + 1 }],
+    skipDuplicates: true,
+  });
+}
+
+/** Moves a step one place up (-1) or down (+1), renumbering the whole roadmap 0..n. */
+export async function moveRoadmapStep(subjectId: string, userId: string, sectionId: string, dir: -1 | 1) {
+  await prisma.$transaction(async (tx) => {
+    // Lock the expert's row so two quick clicks can't interleave their renumbering.
+    await tx.$queryRaw`SELECT 1 FROM "SubjectExpert" WHERE "subjectId" = ${subjectId} AND "userId" = ${userId} FOR UPDATE`;
+    const steps = await tx.roadmapStep.findMany({ where: { subjectId, userId }, orderBy: { order: "asc" }, select: { sectionId: true } });
+    const ids = steps.map((s) => s.sectionId);
+    const i = ids.indexOf(sectionId);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    for (const [order, id] of ids.entries()) {
+      await tx.roadmapStep.update({ where: { subjectId_userId_sectionId: { subjectId, userId, sectionId: id } }, data: { order } });
+    }
+  });
+}
+
+export async function updateRoadmapStep(
+  subjectId: string,
+  userId: string,
+  sectionId: string,
+  data: { note: string; stage: string },
+) {
+  await prisma.roadmapStep.updateMany({
+    where: { subjectId, userId, sectionId },
+    data: {
+      note: data.note.trim().slice(0, STEP_NOTE_LEN) || null,
+      stage: data.stage.trim().slice(0, STAGE_LEN) || null,
+    },
+  });
+}
+
+export async function removeRoadmapStep(subjectId: string, userId: string, sectionId: string) {
+  await prisma.roadmapStep.deleteMany({ where: { subjectId, userId, sectionId } });
 }

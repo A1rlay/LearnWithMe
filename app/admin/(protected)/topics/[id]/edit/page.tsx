@@ -52,6 +52,7 @@ export default async function EditTopicPage({ params }: EditTopicPageProps) {
           subjects={subjects}
           defaultSubjectId={topic.subjectId}
           defaultSkillIds={topic.skills.map((k) => k.skillId)}
+          defaultSectionId={topic.sectionId}
         />
         <div className="flex gap-3 pt-2">
           <SubmitButton className="btn btn-primary">Save changes</SubmitButton>

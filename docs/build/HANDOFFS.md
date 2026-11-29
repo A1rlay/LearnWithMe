@@ -230,3 +230,28 @@ existing `/subjects/<bad>` and `/u/<bad>` (root `loading.tsx` streams). Not red-
 - LOW: not-found pages return 200 (pre-existing, app-wide).
 - LOW: English has two experts, so the migration leaves its activities uncredited; the owner uses "Credit all" in Studio.
 **Next:** owner: review, then run the migration on prod (backup branch first), credit English activities, ask experts to fill their pages.
+
+### tech-lead — Sections and expert roadmaps (PRD-expert-roadmaps) — Build — 2026-11-29
+**Did:** Subjects get sections (inner topics); each activity can sit in one. Each expert builds a
+roadmap from them (order, stages, notes) in Studio → Subject, shown as a timeline on their expert
+page with the learner's progress ("x of y done", "Continue here"). The subject page filters by section
+and marks finished activities.
+
+**Decisions**
+- Sections per subject, shared by experts — rejected: per-expert free-form topics (duplicates, no shared progress).
+- New `Section` model — rejected: reusing `Skill` (skills are the radar's few broad axes).
+- Activity → section is a plain FK, same-subject rule app-only (`data/schema.md`) — rejected:
+  composite FK (its ON DELETE SET NULL would null `subjectId` too).
+- "Done" = all videos finished / one completed quiz or spelling session — rejected: a score threshold (harder to explain).
+
+**Artifacts:** `prisma/migrations/20261202_expert_roadmaps/`, `server/data/{subjects,experts,activity-done}.ts`,
+`app/admin/(protected)/subjects/[id]/page.tsx`, `app/subjects/[subjectId]/{page.tsx,experts/[username]/page.tsx}`,
+`components/studio/subject-skill-picker.tsx`, `product/PRD-expert-roadmaps.md`.
+
+**Verification:** typecheck, `next build`, lint (no new problems). Migration applied to Neon branches
+copied from prod: no drift. Data smoke test (duplicates, cross-subject ids, reorder, cascades) and a
+Playwright run as a test expert (move step, set stage, screenshots of all four screens, no console errors).
+
+**Risks:** LOW — the done check for video lessons loads each lesson's completed videos per page view; fine at pilot size.
+
+**Next:** owner applies the migration to prod (additive; old code keeps working), then experts add sections and roadmaps.
