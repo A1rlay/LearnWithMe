@@ -6,7 +6,9 @@ import { BackLink } from "@/components/ui/nav-link";
 import { isStaffViewer } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { getSkillProgress } from "@/server/data/skill-progress";
+import { getSubjectExperts } from "@/server/data/experts";
 import { getSubjectForLearner } from "@/server/data/subjects";
+import { Avatar } from "@/components/people/avatar";
 
 type Props = { params: Promise<{ subjectId: string }>; searchParams: Promise<{ level?: string }> };
 
@@ -24,9 +26,13 @@ export default async function SubjectPage({ params, searchParams }: Props) {
   const subject = await getSubjectForLearner(subjectId, isStaff);
   if (!subject) notFound();
 
-  const progress = session
-    ? (await getSkillProgress(session.userId)).find((p) => p.subjectId === subject.id)
-    : undefined;
+  const [progress, experts] = await Promise.all([
+    session ? getSkillProgress(session.userId).then((all) => all.find((p) => p.subjectId === subject.id)) : undefined,
+    getSubjectExperts(subject.id, subject.activityTypes),
+  ]);
+  // "by <name>" only while the author still teaches this subject.
+  const expertById = new Map(experts.map((e) => [e.id, e]));
+  const author = (id: string | null) => (id ? (expertById.get(id) ?? null) : null);
 
   const groups = [
     {
@@ -41,6 +47,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
         level: t.level,
         meta: [t.level, `${t._count.videos} video${t._count.videos === 1 ? "" : "s"}`].filter(Boolean).join(" · "),
         skills: t.skills.map((k) => k.skill.name),
+        author: author(t.createdById),
       })),
     },
     {
@@ -55,6 +62,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
         level: t.level,
         meta: [t.level, `${t._count.questions} question${t._count.questions === 1 ? "" : "s"}`].filter(Boolean).join(" · "),
         skills: t.skills.map((k) => k.skill.name),
+        author: author(t.createdById),
       })),
     },
     {
@@ -69,6 +77,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
         level: s.level,
         meta: [s.level, s.mode === "TERMINATION" ? "Listening" : "Speaking", `${s._count.words} word${s._count.words === 1 ? "" : "s"}`].filter(Boolean).join(" · "),
         skills: s.skills.map((k) => k.skill.name),
+        author: author(s.createdById),
       })),
     },
   ].filter((g) => g.items.length > 0 && subject.activityTypes.includes(g.type as (typeof subject.activityTypes)[number]));
@@ -84,7 +93,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
     : groups;
 
   const skillsCard = (
-    <aside aria-labelledby="my-skills-h" className="card p-5 lg:sticky lg:top-20">
+    <aside aria-labelledby="my-skills-h" className="card p-5">
       <h2 id="my-skills-h" className="mb-3 text-sm font-semibold text-fg">Your skills in {subject.name}</h2>
       {!session ? (
         <div className="flex flex-col items-start gap-3 text-sm text-muted">
@@ -124,6 +133,38 @@ export default async function SubjectPage({ params, searchParams }: Props) {
             )}
           </header>
 
+          {experts.length > 0 && (
+            <section aria-labelledby="experts-h" className="flex flex-col gap-4">
+              <div>
+                <h2 id="experts-h" className="font-display text-3xl text-fg">Taught by</h2>
+                <p className="mt-1 text-sm text-muted">
+                  The people who make {subject.name} here. Open one to see what they made, who they are, and to ask to learn with them.
+                </p>
+              </div>
+              <ul className="stagger grid gap-3 sm:grid-cols-2">
+                {experts.map((e) => (
+                  <li key={e.id}>
+                    <Link
+                      href={`/subjects/${subject.id}/experts/${e.username}`}
+                      className="card card-interactive group flex h-full items-center gap-4 p-5"
+                    >
+                      <Avatar name={e.name} username={e.username} size={48} />
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="truncate font-semibold text-fg">{e.name}</span>
+                        {e.headline && <span className="line-clamp-2 text-sm text-muted">{e.headline}</span>}
+                        <span className="text-xs text-subtle">
+                          {e.activityCount} {e.activityCount === 1 ? "activity" : "activities"}
+                          {e.acceptingLearners ? "" : " · not taking learners right now"}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="text-subtle transition-colors group-hover:text-accent-text">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {levels.length > 1 && (
             <nav aria-label="Filter by level" className="-mb-4 flex flex-wrap items-center gap-2">
               <span className="mr-1 text-xs text-subtle">Level</span>
@@ -162,7 +203,10 @@ export default async function SubjectPage({ params, searchParams }: Props) {
                           <h3 className="font-semibold text-fg">{it.title}</h3>
                           <span aria-hidden="true" className="text-subtle transition-colors group-hover:text-accent-text">→</span>
                         </div>
-                        <p className="text-xs text-subtle">{it.meta}</p>
+                        <p className="text-xs text-subtle">
+                          {it.meta}
+                          {it.author && experts.length > 1 ? ` · by ${it.author.name}` : ""}
+                        </p>
                         {it.skills.length > 0 && (
                           <p className="mt-auto text-xs text-muted">
                             <span className="text-subtle">Trains </span>
@@ -178,7 +222,16 @@ export default async function SubjectPage({ params, searchParams }: Props) {
           )}
         </div>
 
-        <div className="order-first lg:order-none">{skillsCard}</div>
+        <div className="order-first flex flex-col gap-4 lg:sticky lg:top-20 lg:order-none">
+          {skillsCard}
+          <aside aria-labelledby="company-h" className="card flex flex-col items-start gap-2 p-5">
+            <h2 id="company-h" className="text-sm font-semibold text-fg">Prefer company?</h2>
+            <p className="text-sm text-muted">Find someone else learning {subject.name} and keep each other going.</p>
+            <Link href={session ? "/buddies" : "/signup"} className="mt-1 text-sm font-medium text-accent-text hover:underline">
+              {session ? "Find a study buddy" : "Join to find a study buddy"} →
+            </Link>
+          </aside>
+        </div>
       </div>
     </main>
   );

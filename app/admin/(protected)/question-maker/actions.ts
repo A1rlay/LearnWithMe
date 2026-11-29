@@ -27,9 +27,10 @@ function revalidateQM() {
 
 export async function createQMTopicAction(formData: FormData) {
   const { subjectId, skillIds } = subjectAndSkills(formData);
-  await requireSubjectEditor(subjectId);
+  const session = await requireSubjectEditor(subjectId);
   await assertSubjectOffers(subjectId, "QUIZ");
   const topic = await adminCreateQMTopic({
+    createdById: session.userId,
     title: str(formData, "title"),
     ...pedagogy(formData),
     description: str(formData, "description"),

@@ -55,6 +55,9 @@ model User {
   progress           VideoProgress[]
   spellRightSessions SpellRightSession[]
   expertIn           SubjectExpert[]
+  topicsMade         Topic[]
+  qmTopicsMade       QMTopic[]
+  spellRightSetsMade SpellRightSet[]
   videoAnswers       VideoAnswer[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
@@ -116,16 +119,23 @@ model Subject {
   spellRightSets SpellRightSet[]
   learners       LearnerSubject[]
   projects       LearningProject[]
+  learningAsks   BuddyConnection[]
   createdAt      DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
 }
 
 model SubjectExpert {
-  subjectId  String
-  userId     String
-  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  assignedAt DateTime @default(now()) @db.Timestamptz(3)
+  subjectId         String
+  userId            String
+  subject           Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAt        DateTime @default(now()) @db.Timestamptz(3)
+  /// Shown on the expert page for this subject. The owner checks every expert before assigning them.
+  headline          String?
+  about             String?
+  qualifications    String[] @default([])
+  /// Off = the expert page shows "not taking learners right now" and requests are refused.
+  acceptingLearners Boolean  @default(true)
 
   @@id([subjectId, userId])
   @@index([userId])
@@ -233,6 +243,9 @@ model Topic {
   subjectId    String
   subject      Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   skills       TopicSkill[]
+  /// Who made it in Studio; shown as "by <name>" while they're still an expert of the subject.
+  createdById  String?
+  createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
   title        String
   description  String?
   level        String?
@@ -245,6 +258,7 @@ model Topic {
 
   @@unique([id, subjectId])
   @@index([subjectId])
+  @@index([createdById])
 }
 
 model Video {
@@ -303,6 +317,8 @@ model QMTopic {
   subjectId    String
   subject      Subject           @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   skills       QMTopicSkill[]
+  createdById  String?
+  createdBy    User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
   title        String
   description  String?
   level        String?
@@ -316,6 +332,7 @@ model QMTopic {
 
   @@unique([id, subjectId])
   @@index([subjectId])
+  @@index([createdById])
 }
 
 model QMQuestion {
@@ -428,6 +445,8 @@ model SpellRightSet {
   subjectId    String
   subject      Subject              @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   skills       SpellRightSetSkill[]
+  createdById  String?
+  createdBy    User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
   title        String
   description  String?
   level        String?
@@ -441,6 +460,7 @@ model SpellRightSet {
 
   @@unique([id, subjectId])
   @@index([subjectId])
+  @@index([createdById])
 }
 
 model SpellRightWord {
@@ -523,6 +543,11 @@ model BuddyConnection {
   userB       User        @relation("BuddyB", fields: [userBId], references: [id], onDelete: Cascade)
   requester   User        @relation("BuddyRequester", fields: [requesterId], references: [id], onDelete: Cascade)
   closedBy    User?       @relation("BuddyClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  /// Set = a learning request to an expert of this subject (PRD-experts-in-subjects), not a buddy request.
+  subjectId   String?
+  subject     Subject?    @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  /// The learner's note with a learning request, shown to the expert before they answer.
+  note        String?
   messages    Message[]
   createdAt   DateTime    @default(now()) @db.Timestamptz(3)
   respondedAt DateTime?   @db.Timestamptz(3)

@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 
 import { requireEditorOf, requireRole, requireSubjectEditor } from "@/lib/auth";
 import { parseActivityTypes } from "@/lib/activity-types";
-import { int, str } from "@/lib/form";
+import { bool, int, str } from "@/lib/form";
+import { creditUnattributed, updateMyExpertProfile } from "@/server/data/experts";
 import {
   adminAssignExpert,
   adminCreateSubject,
@@ -106,4 +107,30 @@ export async function deleteSkillAction(skillId: string) {
   const { subjectId } = await requireEditorOf({ kind: "skill", id: skillId });
   await deleteSkill(skillId);
   revalidateSubject(subjectId);
+}
+
+// ─── Expert pages (PRD-experts-in-subjects) ───────────────────────────────────
+
+/** Each expert edits their own page for this subject; nobody edits someone else's. */
+export async function updateMyExpertPageAction(subjectId: string, formData: FormData) {
+  const session = await requireSubjectEditor(subjectId);
+  const ok = await updateMyExpertProfile(subjectId, session.userId, {
+    headline: str(formData, "headline"),
+    about: formData.get("about")?.toString() ?? "",
+    qualifications: (formData.get("qualifications")?.toString() ?? "").split(/\r?\n/),
+    acceptingLearners: bool(formData, "acceptingLearners"),
+  });
+  if (!ok) return;
+  revalidateSubject(subjectId);
+  revalidatePath(`/subjects/${subjectId}`, "layout");
+}
+
+/** Owner: credit a subject's activities that have no author to one of its experts. */
+export async function creditUnattributedAction(subjectId: string, formData: FormData) {
+  await requireRole("ADMIN");
+  const userId = str(formData, "userId");
+  if (!userId) return;
+  await creditUnattributed(subjectId, userId);
+  revalidateSubject(subjectId);
+  revalidatePath(`/subjects/${subjectId}`, "layout");
 }
