@@ -158,3 +158,52 @@ composer draft survives polling; skip link and route announcer intact; no consol
 `aria-busy`. I removed `aria-busy` from the skeleton, but this has not been checked with a real screen reader.
 Studio delete dialog and quiz review-screen pop have not been checked end to end (no staff login; a drag-and-drop question blocked automation).
 **Next:** owner: try it on a phone and say if any motion feels too much; tester: check the Studio dialog with a staff account.
+
+### frontend — Profile entry point — Build + Harden — 2026-11-28
+**Did:** The header avatar and the phone "Profile" tab now go to your public page `/u/<username>` first.
+On that page the same control opens a small menu: Edit profile (`/me#profile`), Settings
+(`/me#settings`), Sign out (`components/ui/profile-menu.tsx`). On `/me`, the "Account" card is now
+"Settings" and both cards have anchors (`scroll-mt-24`). Your own `/u` page shows Edit profile + Settings buttons.
+**Decisions**
+- Disclosure (button + `aria-expanded` + list of links), not an ARIA `role="menu"`. Rejected: menu
+  role, because it requires arrow-key roving focus for three links. Cost: screen readers hear "expanded", not "menu".
+- Settings stays a section of `/me`, not a new `/settings` route. Rejected: new route (nothing to
+  put there yet beyond password + blocked users). Revisit when settings grow past one card.
+- The control decides link vs menu from `usePathname()` (client). The header stays a server component.
+**Verification (non-author):** red-team in a real browser proved 2 issues, both fixed and re-run with
+their scripts: (1) Tabbing out left the menu open. (2) On a phone, the header and tab-bar menus could
+both be open at once via the keyboard. Both are now closed on focus leaving the menu.
+Held up: other users' pages always link to your own; case/encoding/trailing slash; Enter/Space/Escape
+and focus return; back/forward; 320px with no clipping; sign out; contrast in light and dark (about 7.5:1); no hydration errors.
+**Risks**
+- LOW: username comes from the session cookie. If a username changes, the link is stale until the next sign-in (pre-existing for the tab bar).
+**Named but not implemented:** no arrow-key navigation (by decision above).
+**Next:** owner: try it on a phone; say whether Settings deserves its own page.
+
+### tech-lead — Launch readiness: rules, privacy, Math + Programming, activation — 2026-11-28
+**Did**
+- `/rules` (Community rules = terms) and `/privacy`, public. A footer on every page links them. Sign-up says
+  "13 or older (under 18 with a parent or guardian's okay)" and links both. `components/legal/legal-page.tsx`.
+- Content script `prisma/content/math-programming.ts` (idempotent): Math and Programming subjects
+  (VIDEO+QUIZ), 5 skills each, one graded Beginner quiz each (8 questions: multiple choice, matcher,
+  classifier), expert = `EXPERT_USERNAME` (default `shrimpo`).
+- Quiz prompts keep line breaks (`whitespace-pre-wrap`) so code snippets keep their indentation.
+- Activation redefined and guardrailed: see `lifecycle/activation.md`.
+**Decisions**
+- Minimum age 13, under-18 with guardian okay, stated not checked. Rejected: birth-date field (the owner
+  rejected personal-info fields; ask before adding) and a checkbox (friction). Cost: self-declared.
+- Contact = `NEXT_PUBLIC_CONTACT_EMAIL` if set, else "use Report". Rejected: hard-coding a personal email.
+- Activation = activity + reached out, both within 7 days. Rejected: activity only (the old definition) and
+  "accepted buddy" (depends on someone else, too slow to read at pilot scale).
+- Starter quizzes use only auto-graded types, so they feed the skill radar.
+**Verification:** local Postgres 17 + dev server, Playwright. Legal pages 200 while signed out. Footer and
+sign-up notice render. New learner sees Math/Programming in welcome and on home; the subject page lists its
+skills and quiz; code prompts render with indentation (screenshot). Funnel checked against known rows:
+2 completions, 1 request, 1 block → 2/1/1, guardrail 1, 5 min TTV. After accept → reached 2, activated 2.
+Script re-run is a no-op. Not red-teamed by a separate agent (copy and query only).
+**Risks**
+- MEDIUM: the legal text was written without a lawyer. Get it reviewed if the app takes money or grows.
+- LOW: the "Use Report" contact fallback doesn't work for signed-out visitors or parents. Set `NEXT_PUBLIC_CONTACT_EMAIL`.
+**Named but not implemented:** age is not verified; no self-service account deletion or data export
+(the privacy page says "ask us"). Production content run is pending; the owner runs it (command in chat).
+**Next:** owner: run the content script on prod, set a contact email, invite 5–10 pilot learners.
