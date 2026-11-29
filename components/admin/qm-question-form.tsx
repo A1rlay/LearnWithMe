@@ -181,8 +181,10 @@ function MatcherFields({ defaults }: { defaults?: MatcherData }) {
         leftIdx: li,
       });
     }
+    // Measuring the DOM after layout and storing the result is what layout effects are for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLines(newLines);
-  }, [connections, lefts.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [connections, lefts.length]);
 
   function changeCount(n: number) {
     const cur = lefts.length;
