@@ -21,7 +21,7 @@ function revalidateLearner() {
 }
 
 export async function createTopicAction(formData: FormData) {
-  const { subjectId, skillIds } = subjectAndSkills(formData);
+  const { subjectId, skillIds, sectionId } = subjectAndSkills(formData);
   const session = await requireSubjectEditor(subjectId);
   await assertSubjectOffers(subjectId, "VIDEO");
   const topic = await adminCreateTopic({
@@ -33,13 +33,13 @@ export async function createTopicAction(formData: FormData) {
     tags: parseTags(str(formData, "tags")),
     subjectId,
   });
-  await setActivitySubjectAndSkills("topic", topic.id, subjectId, skillIds);
+  await setActivitySubjectAndSkills("topic", topic.id, subjectId, skillIds, sectionId);
   revalidateLearner();
   redirect(`/admin/topics?subject=${subjectId}`);
 }
 
 export async function updateTopicAction(id: string, formData: FormData) {
-  const { subjectId, skillIds } = subjectAndSkills(formData);
+  const { subjectId, skillIds, sectionId } = subjectAndSkills(formData);
   // Must be allowed on the topic's current subject AND the destination subject.
   await requireEditorOf({ kind: "topic", id });
   await requireSubjectEditor(subjectId);
@@ -50,7 +50,7 @@ export async function updateTopicAction(id: string, formData: FormData) {
     level: str(formData, "level"),
     tags: parseTags(str(formData, "tags")),
   });
-  await setActivitySubjectAndSkills("topic", id, subjectId, skillIds);
+  await setActivitySubjectAndSkills("topic", id, subjectId, skillIds, sectionId);
   revalidateLearner();
   redirect(`/admin/topics?subject=${subjectId}`);
 }

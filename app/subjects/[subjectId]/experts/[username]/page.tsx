@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { isStaffViewer } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { connectionWith } from "@/server/data/buddies";
+import { getDoneActivityIds } from "@/server/data/activity-done";
 import { getExpertPage, NOTE_LEN } from "@/server/data/experts";
 import { learningRequestAction } from "./actions";
 
@@ -40,7 +41,9 @@ export default async function ExpertPage({ params, searchParams }: Props) {
   const [e, session] = await Promise.all([load(subjectId, username), getSession()]);
   if (!e) notFound();
 
-  const conn = session ? await connectionWith(session.userId, e.user.id) : null;
+  const [conn, done] = session
+    ? await Promise.all([connectionWith(session.userId, e.user.id), getDoneActivityIds(session.userId, e.subject.id)])
+    : [null, new Set<string>()];
   const about = e.about ?? e.user.bio;
   const first = e.user.name.split(/\s+/)[0] || e.user.name;
 
@@ -51,6 +54,7 @@ export default async function ExpertPage({ params, searchParams }: Props) {
       items: e.topics.map((t) => ({
         id: t.id,
         href: `/topics/${t.id}`,
+        sectionId: t.sectionId,
         title: t.title,
         meta: [t.level, plural(t._count.videos, "video")].filter(Boolean).join(" · "),
         skills: t.skills.map((k) => k.skill.name),
@@ -62,6 +66,7 @@ export default async function ExpertPage({ params, searchParams }: Props) {
       items: e.quizzes.map((t) => ({
         id: t.id,
         href: `/question-maker/${t.id}`,
+        sectionId: t.sectionId,
         title: t.title,
         meta: [t.level, plural(t._count.questions, "question")].filter(Boolean).join(" · "),
         skills: t.skills.map((k) => k.skill.name),
@@ -73,6 +78,7 @@ export default async function ExpertPage({ params, searchParams }: Props) {
       items: e.sets.map((s) => ({
         id: s.id,
         href: `/spell-right/${s.id}/play`,
+        sectionId: s.sectionId,
         title: s.title,
         meta: [s.level, s.mode === "TERMINATION" ? "Listening" : "Speaking", plural(s._count.words, "word")].filter(Boolean).join(" · "),
         skills: s.skills.map((k) => k.skill.name),
@@ -80,6 +86,26 @@ export default async function ExpertPage({ params, searchParams }: Props) {
     },
   ].filter((g) => g.items.length > 0);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+  // Roadmap: each step lists this expert's activities in that section, with the kind they are.
+  const all = groups.flatMap((g) => g.items.map((it) => ({ ...it, kind: g.title })));
+  const steps = e.roadmap.map((r, i) => {
+    const items = all.filter((it) => it.sectionId === r.section.id).map((it) => ({ ...it, done: done.has(it.id) }));
+    const doneCount = items.filter((it) => it.done).length;
+    return {
+      ...r.section,
+      note: r.note,
+      // A heading only where the stage changes, so steps in a row share one.
+      stageHeading: r.stage && r.stage !== e.roadmap[i - 1]?.stage ? r.stage : null,
+      items,
+      doneCount,
+      complete: items.length > 0 && doneCount === items.length,
+    };
+  });
+  const roadmapItems = steps.reduce((n, st) => n + st.items.length, 0);
+  const roadmapDone = steps.reduce((n, st) => n + st.doneCount, 0);
+  // Where a signed-in learner should go next: the first step with activities left to do.
+  const nextId = session && conn?.view !== "self" ? steps.find((st) => st.items.length > 0 && !st.complete)?.id : undefined;
 
   const reach = (() => {
     if (!session) {
@@ -185,6 +211,93 @@ export default async function ExpertPage({ params, searchParams }: Props) {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {steps.length > 0 && (
+            <section aria-labelledby="roadmap-h" className="flex flex-col gap-6">
+              <div>
+                <h2 id="roadmap-h" className="font-display text-3xl text-fg">Roadmap</h2>
+                <p className="mt-1 text-sm text-muted">
+                  How {first} takes you through {e.subject.name}, step by step.
+                  {session && conn?.view !== "self" && roadmapItems > 0 && ` You've done ${roadmapDone} of ${roadmapItems} activities on it.`}
+                </p>
+              </div>
+              <ol className="relative flex flex-col">
+                {steps.map((st, i) => {
+                  const isNext = st.id === nextId;
+                  return (
+                    <li key={st.id} className="flex flex-col">
+                      {st.stageHeading && (
+                        <p className={`eyebrow pb-4 ${i > 0 ? "pt-2" : ""}`}>{st.stageHeading}</p>
+                      )}
+                      <div className={`relative grid grid-cols-[2.25rem_1fr] gap-4 ${i < steps.length - 1 ? "pb-8" : ""}`}>
+                        {i < steps.length - 1 && (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute bottom-0 left-[1.125rem] top-9 w-px -translate-x-1/2 ${st.complete ? "bg-accent-text/60" : "bg-line-strong"}`}
+                          />
+                        )}
+                        <span
+                          className={`relative grid h-9 w-9 place-items-center rounded-full border text-sm font-semibold tabular-nums ${
+                            st.complete
+                              ? "border-accent bg-accent text-on-accent"
+                              : isNext
+                                ? "border-accent-text bg-canvas text-accent-text"
+                                : "border-line-strong bg-canvas text-fg"
+                          }`}
+                        >
+                          {st.complete ? <span aria-label="Done">✓</span> : i + 1}
+                        </span>
+                        <div className="flex min-w-0 flex-col gap-2 pt-1.5">
+                          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <h3 className="font-semibold text-fg">{st.name}</h3>
+                            {session && st.items.length > 0 && (
+                              <span className="text-xs text-subtle tabular-nums">
+                                {st.doneCount} of {st.items.length} done
+                              </span>
+                            )}
+                            {isNext && (
+                              <span className="chip border-accent-text/60 text-accent-text">
+                                {roadmapDone === 0 ? "Start here" : "Continue here"}
+                              </span>
+                            )}
+                          </div>
+                          {st.description && <p className="text-sm text-muted">{st.description}</p>}
+                          {st.note && (
+                            <p className="border-l-2 border-line-strong pl-3 text-sm italic text-muted">{st.note}</p>
+                          )}
+                          {st.items.length > 0 ? (
+                            <ul className="mt-1 flex flex-col gap-1.5">
+                              {st.items.map((it) => (
+                                <li key={it.id}>
+                                  <Link href={it.href} className="group flex items-baseline gap-2 text-sm">
+                                    <span
+                                      aria-hidden="true"
+                                      className={`w-3 shrink-0 text-center text-xs ${it.done ? "text-success" : "text-subtle"}`}
+                                    >
+                                      {it.done ? "✓" : "○"}
+                                    </span>
+                                    <span className={`group-hover:text-accent-text group-hover:underline ${it.done ? "text-muted" : "text-fg"}`}>
+                                      {it.title}
+                                    </span>
+                                    <span className="text-xs text-subtle">
+                                      {it.kind}
+                                      {it.done && <span className="sr-only">, done</span>}
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-xs text-subtle">No activities here yet.</p>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </section>
           )}
 

@@ -13,11 +13,12 @@ export function bool(fd: FormData, key: string): boolean {
   return v === "on" || v === "true" || v === "1";
 }
 
-/** Subject + skill tags posted by <SubjectSkillPicker />. */
-export function subjectAndSkills(fd: FormData): { subjectId: string; skillIds: string[] } {
+/** Subject, skill tags and section posted by <SubjectSkillPicker />. */
+export function subjectAndSkills(fd: FormData): { subjectId: string; skillIds: string[]; sectionId: string | null } {
   return {
     subjectId: str(fd, "subjectId"),
     skillIds: fd.getAll("skillIds").map((v) => v.toString()).filter(Boolean),
+    sectionId: str(fd, "sectionId") || null,
   };
 }
 

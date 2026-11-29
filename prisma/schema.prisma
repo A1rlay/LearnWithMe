@@ -114,6 +114,7 @@ model Subject {
   activityTypes  ActivityType[]    @default([VIDEO, QUIZ])
   experts        SubjectExpert[]
   skills         Skill[]
+  sections       Section[]
   topics         Topic[]
   qmTopics       QMTopic[]
   spellRightSets SpellRightSet[]
@@ -127,15 +128,16 @@ model Subject {
 model SubjectExpert {
   subjectId         String
   userId            String
-  subject           Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  assignedAt        DateTime @default(now()) @db.Timestamptz(3)
+  subject           Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAt        DateTime      @default(now()) @db.Timestamptz(3)
   /// Shown on the expert page for this subject. The owner checks every expert before assigning them.
   headline          String?
   about             String?
-  qualifications    String[] @default([])
+  qualifications    String[]      @default([])
   /// Off = the expert page shows "not taking learners right now" and requests are refused.
-  acceptingLearners Boolean  @default(true)
+  acceptingLearners Boolean       @default(true)
+  roadmap           RoadmapStep[]
 
   @@id([subjectId, userId])
   @@index([userId])
@@ -157,6 +159,46 @@ model Skill {
 
   @@unique([subjectId, name])
   @@unique([id, subjectId])
+}
+
+// Sections are a subject's inner topics (e.g. English → Past tense, Phrasal verbs). Defined by the
+// subject's experts like skills, but finer: skills are the radar's few broad axes, sections are
+// what a course is made of. Each activity sits in at most one section, and each expert lays the
+// sections they teach out as a roadmap on their expert page (PRD-expert-roadmaps).
+model Section {
+  id          String          @id @default(cuid())
+  subjectId   String
+  name        String
+  description String?
+  order       Int             @default(0)
+  subject     Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topics      Topic[]
+  qmTopics    QMTopic[]
+  spellSets   SpellRightSet[]
+  steps       RoadmapStep[]
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@unique([subjectId, name])
+  @@unique([id, subjectId])
+}
+
+/// One step of an expert's roadmap for a subject. Both FKs carry subjectId, so the database
+/// refuses a step whose section belongs to another subject; removing the expert or the
+/// section removes the step.
+model RoadmapStep {
+  subjectId String
+  userId    String
+  sectionId String
+  order     Int           @default(0)
+  /// The expert's own words for this step, e.g. "We'll practise this with role-play."
+  note      String?
+  /// Optional heading; consecutive steps with the same stage are shown together (e.g. "Foundations").
+  stage     String?
+  expert    SubjectExpert @relation(fields: [subjectId, userId], references: [subjectId, userId], onDelete: Cascade)
+  section   Section       @relation(fields: [sectionId, subjectId], references: [id, subjectId], onDelete: Cascade)
+
+  @@id([subjectId, userId, sectionId])
+  @@index([sectionId, subjectId])
 }
 
 model TopicSkill {
@@ -243,6 +285,9 @@ model Topic {
   subjectId    String
   subject      Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   skills       TopicSkill[]
+  /// Must belong to the same subject (enforced in setActivitySubjectAndSkills).
+  sectionId    String?
+  section      Section?     @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   /// Who made it in Studio; shown as "by <name>" while they're still an expert of the subject.
   createdById  String?
   createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
@@ -259,6 +304,7 @@ model Topic {
   @@unique([id, subjectId])
   @@index([subjectId])
   @@index([createdById])
+  @@index([sectionId])
 }
 
 model Video {
@@ -317,6 +363,9 @@ model QMTopic {
   subjectId    String
   subject      Subject           @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   skills       QMTopicSkill[]
+  /// Must belong to the same subject (enforced in setActivitySubjectAndSkills).
+  sectionId    String?
+  section      Section?          @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   createdById  String?
   createdBy    User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
   title        String
@@ -333,6 +382,7 @@ model QMTopic {
   @@unique([id, subjectId])
   @@index([subjectId])
   @@index([createdById])
+  @@index([sectionId])
 }
 
 model QMQuestion {
@@ -445,6 +495,9 @@ model SpellRightSet {
   subjectId    String
   subject      Subject              @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   skills       SpellRightSetSkill[]
+  /// Must belong to the same subject (enforced in setActivitySubjectAndSkills).
+  sectionId    String?
+  section      Section?             @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   createdById  String?
   createdBy    User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
   title        String
@@ -461,6 +514,7 @@ model SpellRightSet {
   @@unique([id, subjectId])
   @@index([subjectId])
   @@index([createdById])
+  @@index([sectionId])
 }
 
 model SpellRightWord {
