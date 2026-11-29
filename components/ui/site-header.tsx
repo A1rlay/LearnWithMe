@@ -4,6 +4,7 @@ import { logoutAction } from "@/app/login/actions";
 import { Wordmark } from "@/components/brand/logo";
 import { Avatar } from "@/components/people/avatar";
 import { MobileTabbar } from "@/components/ui/mobile-tabbar";
+import { ProfileMenu } from "@/components/ui/profile-menu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getTheme } from "@/lib/theme";
 import { getSession } from "@/lib/session";
@@ -48,9 +49,16 @@ export async function SiteHeader() {
                 {unread > 0 && <Badge n={unread} />}
               </Link>
               {isStaff && <Link href="/admin" className={`${link} hidden sm:inline-flex`}>Studio</Link>}
-              <Link href="/me" className="ml-1 rounded-full transition-opacity hover:opacity-85" aria-label="Me">
-                <Avatar name={session.name} username={session.username || session.name} size={30} />
-              </Link>
+              <span className="ml-1">
+                <ProfileMenu
+                  username={session.username}
+                  label="My profile"
+                  placement="below"
+                  linkClassName="flex rounded-full transition-opacity hover:opacity-85"
+                >
+                  <Avatar name={session.name} username={session.username || session.name} size={30} />
+                </ProfileMenu>
+              </span>
               <form action={logoutAction} className="hidden sm:block">
                 <button type="submit" className={link}>Sign out</button>
               </form>
