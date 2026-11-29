@@ -291,6 +291,8 @@ function MatcherInput({
         leftIdx: li,
       });
     }
+    // Measuring the DOM after layout and storing the result is what layout effects are for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLines(newLines);
   }, [value, shuffled, data.pairs.length]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -5,6 +5,19 @@ import { useState } from "react";
 
 import type { QMTopicDetail } from "@/server/data/question-maker";
 
+/** Shuffles a word's letters the same way on every render (seeded by the word), so it doesn't jump around. */
+function scramble(word: string): string {
+  let h = 0;
+  for (const c of word) h = (h * 31 + c.charCodeAt(0)) | 0;
+  const a = word.split("");
+  for (let i = a.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) | 0;
+    const j = Math.abs(h) % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.join("");
+}
+
 type Team = { name: string; score: number };
 type Phase = "setup" | "board" | "question";
 
@@ -258,7 +271,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
           )}
           {"word" in data && (
             <p className="mt-4 text-3xl font-extrabold tracking-[0.3em] text-subtle">
-              {(data.word as string).split("").sort(() => Math.random() - 0.5).join("")}
+              {scramble(data.word as string)}
             </p>
           )}
           {"front" in data && (

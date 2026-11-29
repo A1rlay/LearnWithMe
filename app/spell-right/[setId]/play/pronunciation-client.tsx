@@ -83,10 +83,27 @@ export function PronunciationClient({
   const networkRetryCountRef = useRef(0);
   const isRetryScheduledRef = useRef(false);
 
-  const current = words[index];
+  // Bumped by "Play again" so the first word reloads even when the index doesn't change (1-word sets).
+  const [round, setRound] = useState(0);
 
+  const current = words[index];
+  const word = current?.word;
+
+  // Per-word state is reset where the word changes (resetWord); the effect only fetches.
   useEffect(() => {
-    if (!current) return;
+    if (!word) return;
+    let live = true;
+    fetchIPA(word).then((result) => {
+      if (!live) return;
+      setIpa(result);
+      setGamePhase("playing");
+    });
+    return () => {
+      live = false;
+    };
+  }, [index, round, word]);
+
+  function resetWord() {
     setGamePhase("loading");
     setRecordPhase("idle");
     setTranscript(null);
@@ -94,11 +111,7 @@ export function PronunciationClient({
     setScoredThisWord(false);
     setError(null);
     setIsConnecting(false);
-    fetchIPA(current.word).then((result) => {
-      setIpa(result);
-      setGamePhase("playing");
-    });
-  }, [index, current?.id]);
+  }
 
   useEffect(() => {
     return () => { recognitionRef.current?.abort(); };
@@ -242,6 +255,7 @@ export function PronunciationClient({
         nextAnswers.map((a) => ({ wordId: a.word.id, answer: a.transcript ?? "" })),
       );
     } else {
+      resetWord();
       setIndex((i) => i + 1);
     }
   }
@@ -254,10 +268,11 @@ export function PronunciationClient({
   }
 
   function handlePlayAgain() {
+    resetWord();
     setIndex(0);
     setScore(0);
     setAnswers([]);
-    setGamePhase("loading");
+    setRound((r) => r + 1);
   }
 
   // ── Review screen ────────────────────────────────────────────────────────────
