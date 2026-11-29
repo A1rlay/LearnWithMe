@@ -207,3 +207,26 @@ Script re-run is a no-op. Not red-teamed by a separate agent (copy and query onl
 **Named but not implemented:** age is not verified; no self-service account deletion or data export
 (the privacy page says "ask us"). Production content run is pending; the owner runs it (command in chat).
 **Next:** owner: run the content script on prod, set a contact email, invite 5–10 pilot learners.
+
+### tech-lead — Experts inside subjects — Build — 2026-11-28
+**Did:** PRD `product/PRD-experts-in-subjects.md`. Migration `20261201_experts_in_subjects`: `createdById` on
+Topic/QMTopic/SpellRightSet (backfilled for single-expert subjects), expert page fields on `SubjectExpert`
+(headline, about, qualifications, acceptingLearners), `subjectId` + `note` on `BuddyConnection`.
+Subject page: "Taught by" cards, "by <name>" on activities when a subject has 2+ experts, "Prefer company?" card.
+New `/subjects/[id]/experts/[username]`: about, qualifications, their activities, their projects in that subject,
+and "Ask to learn with …" (note ≤ 500). Buddies page shows the subject + note on incoming learning requests.
+Studio → Subject: "Your expert page" editor (`#expert-page`) and, for the owner, "Credit all" for unattributed activities.
+Data: `server/data/experts.ts`; `sendLearningRequest` + shared `openConnection` in `server/data/buddies.ts`.
+**Decisions**
+- Learning requests reuse `BuddyConnection` (one row per pair). Rejected: a separate table and inbox (two messaging systems).
+- Under-18s may send requests (owner: experts are checked by hand before assignment). Page says "Expert checked by LearnWithMe".
+- Neither side needs buddy opt-in for learning requests; 10/day per learner.
+**Verification:** local Postgres 17, fresh `migrate deploy` + no drift; typecheck + lint clean; Playwright flow
+(scratchpad, not committed): expert edits page → owner credits English → signed-out view → learner (not opted in)
+sends request → expert sees subject + note, accepts → learner gets "Message" → expert turns off accepting → form hidden.
+13/14 checks passed; the 14th (HTTP 404 for a non-expert) renders the not-found page with status 200, same as
+existing `/subjects/<bad>` and `/u/<bad>` (root `loading.tsx` streams). Not red-teamed by a separate agent.
+**Risks**
+- LOW: not-found pages return 200 (pre-existing, app-wide).
+- LOW: English has two experts, so the migration leaves its activities uncredited; the owner uses "Credit all" in Studio.
+**Next:** owner: review, then run the migration on prod (backup branch first), credit English activities, ask experts to fill their pages.

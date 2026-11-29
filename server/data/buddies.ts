@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/server/db";
 import { allow } from "@/server/data/rate-limit";
+import { VISIBLE } from "@/server/data/subjects";
 
 /**
  * Study buddies. Rules (PRD-study-buddies):
@@ -139,15 +140,49 @@ export async function sendRequest(me: string, targetId: string) {
   if (!self?.lookingForBuddies) throw new BuddyError("Turn on “Show me to study buddies” first.");
   // Same answer whether the target doesn't exist, isn't opted in, or blocked — no probing.
   if (!target?.lookingForBuddies) throw new BuddyError("This person isn't available.");
+  await openConnection(me, targetId, null, { key: `buddy-req:${me}`, max: 20 });
+}
+
+/**
+ * A learner asks an expert of a subject to teach them (PRD-experts-in-subjects). Neither side
+ * needs to be opted in to buddy discovery; the owner checks every expert by hand. Otherwise it is
+ * the same connection as a buddy request: accept-first, silent declines, blocks.
+ */
+export async function sendLearningRequest(me: string, expertId: string, subjectId: string, rawNote: string) {
+  if (me === expertId) throw new BuddyError("This is your own expert page.");
+  const note = rawNote.trim();
+  if (!note) throw new BuddyError("Say briefly what you'd like to learn.");
+  if (note.length > 500) throw new BuddyError("Keep the note under 500 characters.");
+  const row = await prisma.subjectExpert.findFirst({
+    where: { subjectId, userId: expertId, user: { role: { in: ["TEACHER", "ADMIN"] } }, subject: VISIBLE },
+    select: { acceptingLearners: true },
+  });
+  if (!row?.acceptingLearners) throw new BuddyError("This expert isn't taking new learners right now.");
+  await openConnection(me, expertId, { subjectId, note }, { key: `learn-req:${me}`, max: 10 });
+}
+
+type Ask = { subjectId: string; note: string } | null;
+
+async function openConnection(me: string, targetId: string, ask: Ask, limit: { key: string; max: number }) {
+  const tooMany = () => new BuddyError("You've sent a lot of requests today. Try again tomorrow.");
   const iBlocked = await prisma.block.count({ where: { blockerId: me, blockedId: targetId } });
   if (iBlocked) throw new BuddyError("Unblock them first (on your Me page).");
   const theyBlocked = await prisma.block.count({ where: { blockerId: targetId, blockedId: me } });
+  // A buddy request never wipes a learning request's subject and note; a learning request sets them.
+  const askData = ask ? { subjectId: ask.subjectId, note: ask.note } : {};
 
   const key = pair(me, targetId);
   const existing = await prisma.buddyConnection.findUnique({ where: { userAId_userBId: key } });
   if (theyBlocked && !existing) return; // silent: indistinguishable from a request nobody answers
   if (existing) {
-    if (existing.status !== "DECLINED") return; // already pending or buddies
+    if (existing.status === "PENDING") {
+      // My own unanswered request can be turned into (or refreshed as) a learning request.
+      if (ask && existing.requesterId === me && !theyBlocked) {
+        await prisma.buddyConnection.updateMany({ where: { id: existing.id, status: "PENDING", requesterId: me }, data: askData });
+      }
+      return;
+    }
+    if (existing.status !== "DECLINED") return; // already connected
     if (existing.closedById !== me || theyBlocked) {
       // Declined/ended/blocked by the other person: silently show it as "waiting" again,
       // exactly like a fresh unanswered request — never put it in front of them.
@@ -157,18 +192,16 @@ export async function sendRequest(me: string, targetId: string) {
       return;
     }
     // I closed it earlier (declined / ended / blocked) — I may reopen with a fresh request.
-    if (!(await allow(`buddy-req:${me}`, 20, 86_400_000))) throw new BuddyError("You've sent a lot of requests today. Try again tomorrow.");
+    if (!(await allow(limit.key, limit.max, 86_400_000))) throw tooMany();
     await prisma.buddyConnection.updateMany({
       where: { id: existing.id, status: "DECLINED", closedById: me },
-      data: { status: "PENDING", requesterId: me, closedById: null, acceptedAt: null, respondedAt: null },
+      data: { status: "PENDING", requesterId: me, closedById: null, acceptedAt: null, respondedAt: null, ...(ask ? askData : { subjectId: null, note: null }) },
     });
     return;
   }
-  if (!(await allow(`buddy-req:${me}`, 20, 86_400_000))) {
-    throw new BuddyError("You've sent a lot of requests today. Try again tomorrow.");
-  }
+  if (!(await allow(limit.key, limit.max, 86_400_000))) throw tooMany();
   try {
-    await prisma.buddyConnection.create({ data: { ...key, requesterId: me } });
+    await prisma.buddyConnection.create({ data: { ...key, requesterId: me, ...askData } });
   } catch (e) {
     // Lost a race with the other person's request for the same pair: one row exists — fine.
     if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
@@ -229,6 +262,7 @@ export async function getMyConnections(me: string) {
       include: {
         userA: { select: { ...publicUser, discordHandle: true } },
         userB: { select: { ...publicUser, discordHandle: true } },
+        subject: { select: { id: true, name: true } },
         messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, createdAt: true, senderId: true } },
         _count: { select: { messages: { where: { senderId: { not: me }, readAt: null } } } },
       },
@@ -254,6 +288,8 @@ export async function getMyConnections(me: string) {
           // Discord only once accepted.
           discordHandle: accepted ? u.discordHandle : null,
         },
+        // A learning request: which subject, and the learner's note. `iAmExpert` = it was sent to me.
+        ask: c.subject ? { subjectId: c.subject.id, subject: c.subject.name, note: c.note, iAmExpert: c.requesterId !== me } : null,
         lastMessage: accepted ? (c.messages[0] ?? null) : null,
         unread: accepted ? c._count.messages : 0,
       };
@@ -411,4 +447,15 @@ export async function adminListReports(includeResolved = false) {
 
 export async function adminResolveReport(id: string) {
   await prisma.report.update({ where: { id }, data: { resolvedAt: new Date() } });
+}
+
+/** How `me` stands with one person, for buttons on their pages. Blocks by them stay invisible. */
+export async function connectionWith(me: string, otherId: string) {
+  if (me === otherId) return { view: "self" as const, id: null };
+  const iBlocked = await prisma.block.count({ where: { blockerId: me, blockedId: otherId } });
+  if (iBlocked) return { view: "blocked" as const, id: null };
+  const c = await prisma.buddyConnection.findUnique({ where: { userAId_userBId: pair(me, otherId) } });
+  if (!c) return { view: "none" as const, id: null };
+  const v = viewOf(c, me);
+  return { view: v === "hidden" || v === "ended" ? ("none" as const) : v, id: c.id };
 }

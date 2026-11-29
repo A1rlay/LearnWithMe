@@ -22,9 +22,10 @@ function revalidateLearner() {
 
 export async function createTopicAction(formData: FormData) {
   const { subjectId, skillIds } = subjectAndSkills(formData);
-  await requireSubjectEditor(subjectId);
+  const session = await requireSubjectEditor(subjectId);
   await assertSubjectOffers(subjectId, "VIDEO");
   const topic = await adminCreateTopic({
+    createdById: session.userId,
     title: str(formData, "title"),
     ...pedagogy(formData, false),
     description: str(formData, "description"),
