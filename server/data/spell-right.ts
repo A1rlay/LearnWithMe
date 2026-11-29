@@ -148,6 +148,7 @@ export async function adminCreateSpellRightSet(data: {
   subjectId: string;
   level?: string | null;
   instructions?: string | null;
+  createdById: string;
 }) {
   return prisma.spellRightSet.create({ data });
 }

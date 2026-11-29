@@ -37,6 +37,7 @@ export async function adminCreateTopic(data: {
   tags: string[];
   title: string;
   instructions?: string | null;
+  createdById: string;
 }) {
   return prisma.topic.create({ data });
 }

@@ -26,11 +26,12 @@ function revalidateSR(setId?: string) {
 
 export async function createSpellRightSetAction(formData: FormData) {
   const { subjectId, skillIds } = subjectAndSkills(formData);
-  await requireSubjectEditor(subjectId);
+  const session = await requireSubjectEditor(subjectId);
   await assertSubjectOffers(subjectId, "SPELLING");
   const mode = formData.get("mode")?.toString() as SpellRightMode;
   if (!Object.values(SpellRightMode).includes(mode)) throw new Error("Unknown mode.");
   const set = await adminCreateSpellRightSet({
+    createdById: session.userId,
     title: str(formData, "title"),
     ...pedagogy(formData),
     description: str(formData, "description"),

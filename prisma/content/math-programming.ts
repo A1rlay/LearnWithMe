@@ -155,6 +155,7 @@ async function main() {
         const topic = await tx.qMTopic.create({
           data: {
             subjectId: subject.id,
+            createdById: expert.id,
             title: s.quiz.title,
             description: s.quiz.description,
             instructions: s.quiz.instructions,
