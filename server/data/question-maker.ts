@@ -206,6 +206,7 @@ export async function adminCreateQMTopic(data: {
   subjectId: string;
   level?: string | null;
   instructions?: string | null;
+  createdById: string;
 }) {
   return prisma.qMTopic.create({ data });
 }

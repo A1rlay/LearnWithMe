@@ -95,7 +95,14 @@ export default async function BuddiesPage({ searchParams }: Props) {
             {conn.incoming.map((c) => (
               <li key={c.id} className="card flex flex-col gap-4 p-5">
                 <PersonHeader user={c.user} />
-                {c.user.bio && <p className="text-sm text-muted">{c.user.bio}</p>}
+                {c.ask?.iAmExpert ? (
+                  <div className="flex flex-col gap-1.5 rounded-xl border border-accent-text/30 p-3">
+                    <p className="text-xs font-medium text-accent-text">Wants to learn {c.ask.subject} with you</p>
+                    {c.ask.note && <p className="whitespace-pre-line text-sm text-fg">{c.ask.note}</p>}
+                  </div>
+                ) : (
+                  c.user.bio && <p className="text-sm text-muted">{c.user.bio}</p>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <form action={acceptAction.bind(null, c.id)}>
                     <SubmitButton className="btn btn-primary px-4 py-2">Accept</SubmitButton>
@@ -196,6 +203,7 @@ export default async function BuddiesPage({ searchParams }: Props) {
                 <Avatar name={c.user.name} username={c.user.username} size={32} />
                 <span className="flex-1 text-sm text-fg">
                   {c.user.name} <span className="text-subtle">@{c.user.username}</span>
+                  {c.ask && !c.ask.iAmExpert && <span className="block text-xs text-subtle">Asked to learn {c.ask.subject}</span>}
                 </span>
                 <form action={cancelAction.bind(null, c.id)}>
                   <button type="submit" className="text-xs text-muted hover:text-fg">Cancel request</button>
