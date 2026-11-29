@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
 import { Providers } from "@/app/providers";
+import { FooterLinks } from "@/components/legal/legal-page";
 import { NavProgress } from "@/components/ui/nav-progress";
 import { SiteHeader } from "@/components/ui/site-header";
 import "./globals.css";
@@ -43,6 +44,7 @@ export default async function RootLayout({
         <Providers>
           <SiteHeader />
           <div id="main">{children}</div>
+          <FooterLinks />
         </Providers>
       </body>
     </html>
