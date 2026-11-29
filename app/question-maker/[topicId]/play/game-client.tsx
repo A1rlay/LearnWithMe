@@ -235,7 +235,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
           <p className="eyebrow mb-3">
             {currentQuestion.type.replace(/_/g, " ")}
           </p>
-          <h2 className="text-3xl font-extrabold text-fg leading-snug">
+          <h2 className="whitespace-pre-wrap text-3xl font-extrabold text-fg leading-snug">
             {currentQuestion.prompt}
           </h2>
 

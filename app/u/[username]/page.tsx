@@ -94,7 +94,10 @@ export default async function ProfilePage({ params }: Props) {
         {profile.bio && <p className="text-sm text-fg">{profile.bio}</p>}
 
         {isMe ? (
-          <Link href="/me" className="btn btn-ghost w-full py-2">Edit profile</Link>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/me#profile" className="btn btn-ghost py-2">Edit profile</Link>
+            <Link href="/me#settings" className="btn btn-ghost py-2">Settings</Link>
+          </div>
         ) : isBuddy ? (
           <Link href={`/messages/${connection!.id}`} className="btn btn-primary w-full py-2">Message</Link>
         ) : profile.lookingForBuddies && !connection ? (

@@ -50,13 +50,20 @@ export type Funnel = {
   signedUp: number;
   onboarded: number;
   firstActivity7d: number;
+  reachedOut7d: number;
+  activated: number;
   withBuddy: number;
   returnedWeek2: number;
+  /** Guardrail: new learners someone reported or blocked. Should stay near zero. */
+  reportedOrBlocked: number;
+  /** Median hours from sign-up to first finished activity (null when nobody has one). */
+  medianHoursToFirstActivity: number | null;
 };
 
 /**
  * Activation funnel for learners who signed up in the last `days` days.
- * Activated = finished at least one activity within 7 days of signing up.
+ * Activated = within 7 days of signing up, finished at least one activity AND reached out to
+ * a peer (sent a buddy request, or accepted one). See docs/build/lifecycle/activation.md.
  */
 export async function getActivationFunnel(days = 30): Promise<Funnel> {
   const [r] = await prisma.$queryRaw<Omit<Funnel, "windowDays">[]>`
@@ -66,18 +73,34 @@ export async function getActivationFunnel(days = 30): Promise<Funnel> {
         FROM "User"
        WHERE role = 'STUDENT'
          AND ("createdAt" AT TIME ZONE 'UTC') >= now() - make_interval(days => ${days}::int)
+    ),
+    f AS (
+      SELECT u.*,
+             (SELECT min(c.at) FROM c WHERE c."userId" = u.id) AS first_at,
+             EXISTS (
+               SELECT 1 FROM "BuddyConnection" b
+                WHERE (b."requesterId" = u.id AND b."createdAt" < u.joined + interval '7 days')
+                   OR ((b."userAId" = u.id OR b."userBId" = u.id) AND b."requesterId" <> u.id
+                       AND b."acceptedAt" < u.joined + interval '7 days')
+             ) AS reached
+        FROM u
     )
     SELECT count(*)::int AS "signedUp",
-           count(*) FILTER (WHERE u."onboardedAt" IS NOT NULL)::int AS onboarded,
-           count(*) FILTER (WHERE EXISTS (
-             SELECT 1 FROM c WHERE c."userId" = u.id AND c.at < u.joined + interval '7 days'))::int AS "firstActivity7d",
+           count(*) FILTER (WHERE "onboardedAt" IS NOT NULL)::int AS onboarded,
+           count(*) FILTER (WHERE first_at < joined + interval '7 days')::int AS "firstActivity7d",
+           count(*) FILTER (WHERE reached)::int AS "reachedOut7d",
+           count(*) FILTER (WHERE reached AND first_at < joined + interval '7 days')::int AS activated,
            count(*) FILTER (WHERE EXISTS (
              SELECT 1 FROM "BuddyConnection" b
-              WHERE b.status = 'ACCEPTED' AND (b."userAId" = u.id OR b."userBId" = u.id)))::int AS "withBuddy",
+              WHERE b.status = 'ACCEPTED' AND (b."userAId" = f.id OR b."userBId" = f.id)))::int AS "withBuddy",
            count(*) FILTER (WHERE EXISTS (
-             SELECT 1 FROM c WHERE c."userId" = u.id
-                AND c.at >= u.joined + interval '7 days' AND c.at < u.joined + interval '14 days'))::int AS "returnedWeek2"
-      FROM u
+             SELECT 1 FROM c WHERE c."userId" = f.id
+                AND c.at >= f.joined + interval '7 days' AND c.at < f.joined + interval '14 days'))::int AS "returnedWeek2",
+           count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "Report" x WHERE x."reportedId" = f.id)
+                              OR EXISTS (SELECT 1 FROM "Block" k WHERE k."blockedId" = f.id))::int AS "reportedOrBlocked",
+           (percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM first_at - joined) / 3600)
+              FILTER (WHERE first_at IS NOT NULL))::float8 AS "medianHoursToFirstActivity"
+      FROM f
   `;
   return { windowDays: days, ...r };
 }

@@ -118,31 +118,55 @@ export default async function StudioOverviewPage() {
 
 function ActivationFunnel({ f }: { f: NonNullable<Awaited<ReturnType<typeof getActivationFunnel>>> }) {
   const pct = (n: number) => (f.signedUp === 0 ? "-" : `${Math.round((n / f.signedUp) * 100)}%`);
-  const steps: [string, number, string][] = [
+  const steps: [string, number, string, boolean?][] = [
     ["Signed up", f.signedUp, "New learner accounts"],
     ["Finished welcome", f.onboarded, "Picked subjects or skipped"],
-    ["Activated", f.firstActivity7d, "Finished an activity within 7 days"],
-    ["Has a buddy", f.withBuddy, "At least one accepted buddy"],
+    ["First activity", f.firstActivity7d, "Finished an activity within 7 days"],
+    ["Reached out", f.reachedOut7d, "Sent or accepted a buddy request within 7 days"],
+    ["Activated", f.activated, "Both of the above, within 7 days", true],
     ["Came back", f.returnedWeek2, "Finished an activity in their second week"],
   ];
+  const hours = f.medianHoursToFirstActivity;
+  const ttv = hours === null ? "-" : hours < 1 ? `${Math.max(1, Math.round(hours * 60))} min` : hours < 48 ? `${Math.round(hours)} h` : `${Math.round(hours / 24)} days`;
   return (
     <section aria-labelledby="funnel-h" className="flex flex-col gap-4">
       <div>
         <h2 id="funnel-h" className="text-sm font-semibold text-fg">New learners, last {f.windowDays} days</h2>
         <p className="mt-1 text-xs text-muted">
-          The number to grow is <span className="text-fg">Activated</span>. Percentages are of everyone who signed up.
+          The number to grow is <span className="text-fg">Activated</span>: they practised and found someone to learn with.
+          Percentages are of everyone who signed up.
         </p>
       </div>
-      <ol className="stagger grid gap-3 sm:grid-cols-5">
-        {steps.map(([label, n, hint], i) => (
-          <li key={label} className={`card flex flex-col gap-1 p-4 ${i === 2 ? "border-accent-text/40" : ""}`}>
-            <span className="text-xs text-muted">{label}</span>
+      <ol className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {steps.map(([label, n, hint, key]) => (
+          <li key={label} className={`card flex flex-col gap-1 p-4 ${key ? "border-accent-text/40" : ""}`}>
+            <span className={`text-xs ${key ? "font-semibold text-fg" : "text-muted"}`}>{label}</span>
             <span className="font-mono text-2xl text-fg">{n}</span>
-            <span className="font-mono text-xs text-subtle">{i === 0 ? "100%" : pct(n)}</span>
+            <span className="font-mono text-xs text-subtle">{label === "Signed up" ? "100%" : pct(n)}</span>
             <span className="mt-1 text-[11px] leading-snug text-subtle">{hint}</span>
           </li>
         ))}
       </ol>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        <div className="card p-4">
+          <dt className="text-xs text-muted">Time to first activity (median)</dt>
+          <dd className="mt-1 font-mono text-2xl text-fg">{ttv}</dd>
+        </div>
+        <div className="card p-4">
+          <dt className="text-xs text-muted">Have a buddy (any time)</dt>
+          <dd className="mt-1 font-mono text-2xl text-fg">{f.withBuddy} <span className="text-xs text-subtle">{pct(f.withBuddy)}</span></dd>
+        </div>
+        <div className={`card p-4 ${f.reportedOrBlocked > 0 ? "border-danger/40" : ""}`}>
+          <dt className="text-xs text-muted">Guardrail: reported or blocked</dt>
+          <dd className="mt-1 font-mono text-2xl text-fg">
+            {f.reportedOrBlocked} <span className="text-xs text-subtle">{pct(f.reportedOrBlocked)}</span>
+          </dd>
+          <p className="mt-1 text-[11px] leading-snug text-subtle">
+            If this climbs while Activated climbs, people are being pushed to reach out too hard.{" "}
+            {f.reportedOrBlocked > 0 && <Link href="/admin/reports" className="text-accent-text hover:underline">Open reports</Link>}
+          </p>
+        </div>
+      </dl>
     </section>
   );
 }

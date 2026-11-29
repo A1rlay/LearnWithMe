@@ -66,7 +66,7 @@ export default async function MePage({ searchParams }: Props) {
 
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
         {/* Profile */}
-        <section aria-labelledby="profile-h" className="card p-6">
+        <section id="profile" aria-labelledby="profile-h" className="card scroll-mt-24 p-6">
           <h2 id="profile-h" className="mb-5 text-sm font-semibold text-fg">Your profile</h2>
           <ProfileForm
             me={{
@@ -116,8 +116,8 @@ export default async function MePage({ searchParams }: Props) {
           </section>
 
           {/* Account */}
-          <section aria-labelledby="account-h" className="card flex flex-col gap-4 p-5">
-            <h2 id="account-h" className="text-sm font-semibold text-fg">Account</h2>
+          <section id="settings" aria-labelledby="account-h" className="card flex scroll-mt-24 flex-col gap-4 p-5">
+            <h2 id="account-h" className="text-sm font-semibold text-fg">Settings</h2>
             <PasswordForm />
             {blocks.length > 0 && (
               <div className="flex flex-col gap-2 border-t border-line pt-4">
