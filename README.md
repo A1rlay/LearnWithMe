@@ -1,7 +1,15 @@
 # Learn With Me
 
+[![CI](https://github.com/A1rlay/LearnWithMe/actions/workflows/ci.yml/badge.svg)](https://github.com/A1rlay/LearnWithMe/actions/workflows/ci.yml)
+
 A platform for learning **with people**: every subject (English, Math, Guitar…) is taught by
 an expert who builds its activities, and learners see their progress as a skill chart.
+
+**Live:** [learn-with-me-sable.vercel.app](https://learn-with-me-sable.vercel.app)
+
+![Learn With Me home page, with English, Math and Programming as subjects](docs/images/home.webp)
+
+## What it does
 
 - **Subjects first.** The home page lists subjects. A subject is only visible while at least one
   expert is assigned to it.
