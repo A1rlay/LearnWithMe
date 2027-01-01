@@ -6,6 +6,7 @@ import { signupAction, type SignupState } from "@/app/login/actions";
 import Link from "next/link";
 
 import { MIN_AGE } from "@/components/legal/legal-page";
+import g from "@/components/ui/gate.module.css";
 import { Spinner } from "@/components/ui/spinner";
 
 export function SignupForm() {
@@ -13,16 +14,16 @@ export function SignupForm() {
   const [show, setShow] = useState(false);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className={g.form}>
       {state.error && (
-        <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className={g.error}>
           {state.error}
         </p>
       )}
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-fg">Username</span>
-        <div className="relative">
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-subtle">@</span>
+      <label className={g.label}>
+        <span>Username</span>
+        <span className={g.at}>
+          <span aria-hidden="true">@</span>
           <input
             name="username"
             required
@@ -31,36 +32,45 @@ export function SignupForm() {
             spellCheck={false}
             defaultValue={state.username}
             pattern="[A-Za-z0-9_.@]{3,21}"
-            className="field pl-8"
+            className="field"
             placeholder="your.name"
           />
-        </div>
-        <span className="text-xs text-subtle">3–20 characters: letters, numbers, _ or .</span>
+        </span>
+        <span className={g.help}>3–20 characters: letters, numbers, _ or .</span>
       </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="flex items-center justify-between text-sm font-medium text-fg">
-          Password
-          <button type="button" onClick={() => setShow((s) => !s)} className="text-xs font-normal text-muted hover:text-fg">
+      <div className={g.label}>
+        <span>
+          <label htmlFor="password">Password</label>
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className={g.show}
+            aria-label={show ? "Hide password" : "Show password"}
+          >
             {show ? "Hide" : "Show"}
           </button>
         </span>
         <input
+          id="password"
           name="password"
           type={show ? "text" : "password"}
           required
           minLength={8}
           autoComplete="new-password"
           className="field"
+          aria-describedby="password-help"
         />
-        <span className="text-xs text-subtle">At least 8 characters.</span>
-      </label>
-      <button type="submit" disabled={pending} className="btn btn-primary mt-2 w-full py-3">
+        <span id="password-help" className={g.help}>
+          At least 8 characters.
+        </span>
+      </div>
+      <button type="submit" disabled={pending} className={`btn btn-primary ${g.send}`}>
         {pending ? <><Spinner />Creating your account…</> : "Create account"}
       </button>
-      <p className="text-center text-xs leading-relaxed text-subtle">
+      <p className={g.terms}>
         By joining you confirm you&apos;re {MIN_AGE} or older (under 18: with a parent or guardian&apos;s okay) and agree to the{" "}
-        <Link href="/rules" className="text-muted underline hover:text-fg">Community rules</Link> and{" "}
-        <Link href="/privacy" className="text-muted underline hover:text-fg">Privacy</Link> notice.
+        <Link href="/rules">Community rules</Link> and{" "}
+        <Link href="/privacy">Privacy</Link> notice.
       </p>
     </form>
   );
