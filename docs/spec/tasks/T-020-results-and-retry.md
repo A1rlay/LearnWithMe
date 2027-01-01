@@ -81,7 +81,7 @@ grep -rn "ReviewScreen\|QuestionReview" app components                        # 
 npm run build
 git status --porcelain -uall -- . ':!docs/spec'   # only the paths above
 ```
-- [ ] `npx next start -p 3953` with DATABASE_URL and DATABASE_URL_UNPOOLED on localhost:5544 and `AUTH_SECRET=dev`: `/question-maker/<id>` (`<id>` is `cmycncmr2001jjhwrhrlhgsl2`, a seeded quiz) and `/admin/question-maker/sessions` as `expert` answer 200. Cookies come from `docs/spec/checks/cookie.ts`. Stop the server by its pid.
+- [ ] `npx next start -p 3953` with DATABASE_URL and DATABASE_URL_UNPOOLED both set to `postgresql://postgres:dev@localhost:5544/lwm` (the throwaway check database; never read `.env`) and `AUTH_SECRET=dev`: `/question-maker/<id>` (`<id>` is `cmycncmr2001jjhwrhrlhgsl2`, a seeded quiz) and `/admin/question-maker/sessions` as `expert` answer 200. Cookies come from `docs/spec/checks/cookie.ts`. Stop the server by its pid.
 
 ## If blocked
 Stop. Append the question to docs/spec/BLOCKED.md with this card's ID and spec line. Do not guess or ship a simpler version.
