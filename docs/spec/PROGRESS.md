@@ -25,7 +25,7 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-012 new colours and typeface for the whole app (after T-011, wave 1)
 - [x] T-014 the night scene as components (no dependencies, wave 1)
 - [x] T-017 quiz rules (after T-011, wave 1)
-- [ ] T-013 header, tab bar, a page for subjects (after T-012, wave 2)
+- [x] T-013 header, tab bar, a page for subjects (after T-012, wave 2)
 - [x] T-015 everything the home says (after T-014, wave 2)
 - [ ] T-018 answer inputs for nine types (after T-012, T-017, wave 2)
 - [ ] T-016 the learner home (after T-012, T-013, T-014, T-015, wave 3)

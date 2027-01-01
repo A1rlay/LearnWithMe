@@ -38,7 +38,7 @@ export default async function MessagesPage() {
               : "When someone accepts your buddy request, you can talk here."}
           </p>
           {outgoing.length > 0 ? (
-            <Link href="/#subjects" className="btn btn-primary mt-2">Do an activity meanwhile</Link>
+            <Link href="/subjects" className="btn btn-primary mt-2">Do an activity meanwhile</Link>
           ) : (
             <Link href="/buddies" className="btn btn-primary mt-2">Find study buddies</Link>
           )}

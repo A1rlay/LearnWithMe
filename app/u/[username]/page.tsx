@@ -240,7 +240,7 @@ export default async function ProfilePage({ params }: Props) {
           {recent.length === 0 ? (
             <p className="text-sm text-subtle">
               {isMe ? (
-                <>Nothing yet. <Link href="/#subjects" className="text-accent-text hover:underline">Pick an activity</Link>.</>
+                <>Nothing yet. <Link href="/subjects" className="text-accent-text hover:underline">Pick an activity</Link>.</>
               ) : (
                 "Nothing yet."
               )}

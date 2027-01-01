@@ -38,7 +38,7 @@ export default async function MePage({ searchParams }: Props) {
             Pick the subjects you&apos;re learning and
             turn on “Show me to study buddies” to find people to learn with.
           </p>
-          <Link href="/#subjects" className="btn btn-ghost px-4 py-2">Browse subjects</Link>
+          <Link href="/subjects" className="btn btn-ghost px-4 py-2">Browse subjects</Link>
         </div>
       )}
 
@@ -147,7 +147,7 @@ export default async function MePage({ searchParams }: Props) {
         {progress.length === 0 ? (
           <div className="card p-8 text-center text-sm text-muted">
             Finish an activity in any subject and your skill chart will appear here.{" "}
-            <Link href="/#subjects" className="text-accent-text hover:underline">Pick a subject →</Link>
+            <Link href="/subjects" className="text-accent-text hover:underline">Pick a subject →</Link>
           </div>
         ) : (
           <div className={`grid gap-4 ${progress.length > 1 ? "md:grid-cols-2" : "max-w-xl"}`}>

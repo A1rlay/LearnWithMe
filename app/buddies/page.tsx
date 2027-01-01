@@ -70,7 +70,7 @@ export default async function BuddiesPage({ searchParams }: Props) {
               <Link href="/me#goal" className="text-accent-text hover:underline">Change my goal</Link>
             </p>
           </div>
-          <Link href="/#subjects" className="btn btn-primary w-full sm:w-auto">Do an activity</Link>
+          <Link href="/subjects" className="btn btn-primary w-full sm:w-auto">Do an activity</Link>
         </section>
       )}
 

@@ -145,7 +145,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-24 pt-10 sm:px-6">
-      <BackLink href="/#subjects">All subjects</BackLink>
+      <BackLink href="/subjects">All subjects</BackLink>
 
       <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-12">

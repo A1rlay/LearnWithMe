@@ -45,7 +45,7 @@ export function Contact() {
 
 export function FooterLinks() {
   return (
-    <footer className="border-t border-line pb-20 sm:pb-0">
+    <footer className="site-footer border-t border-line">
       <nav aria-label="Legal" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-6 text-xs text-subtle sm:px-6">
         <span>Learn With Me</span>
         <Link href="/rules" className="hover:text-fg">Community rules</Link>
