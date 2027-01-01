@@ -165,6 +165,14 @@ Spacing: 4, 8, 12, 16, 20, 24, 32, 48, 72, 104. Page edge `clamp(1.25rem, 5vw, 4
 
 Class lists: `docs/spec/reference/scene/` holds `scene.module.css`, `home.module.css` and `quiz.module.css`, tested in both themes. Cards copy them unchanged; a new class is added there first.
 
+### Learner screens (T-030 to T-038)
+- Two frames only: `page` (page edge, heading left and matter right from 1240px, 3fr 9fr) and `column` (760px, for messages). Both in `scene/page.module.css`.
+- One picture for each page: the night walk on the home, signed in or out; the strip of night (`QuizWay`, one lamp for each step) on sign in, join, welcome and a subject; none on buddies, messages, profile and settings.
+- Lists are rows with a line between them, 20px names, one link for the whole row. No grid of cards. Lists of words are sentences with commas, not pills.
+- A week is a row of bands, one for each activity of the goal: apricot yours, green theirs, always with the words "2 of 3". A done activity is a lit dot with a tick and the word "Done".
+- Faces: apricot you, green an accepted buddy, grey everyone else.
+- Page h1 72 (64 from 700px), messages and settings h1 48, section h2 32, row name 20, small text 15.
+
 ## Motion (this section replaces the "CSS only" decision of ADR 0002 for the picture)
 CSS motion of ADR 0002 stays for everything else: transform and opacity, 140 ms feedback, 280 ms entrances. Canvas motion is allowed only in `components/scene/` and only under these rules, which the scene files already follow:
 1. Nothing moves by itself for longer than 5 seconds (WCAG 2.2.2). After that only an action moves it, for about a second.

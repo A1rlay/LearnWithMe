@@ -1,0 +1,38 @@
+/* Three questions after joining. You walk one lamp further with each. */
+.steps { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, calc((100vw - 68px) / 3)); justify-content: center; margin-top: 2px; text-align: center; font-size: 15px; color: var(--lwm-muted); }
+[data-theme="light"] .steps { margin-top: 12px; }
+.steps li[aria-current] { color: var(--lwm-fg); font-weight: 600; }
+.steps li { transition: color var(--dur-fast); }
+.flow { position: relative; z-index: 1; width: min(700px, 100vw - 40px); margin: 0 auto; padding: 36px 0 64px; }
+.flow h1 { font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.028em; text-wrap: balance; }
+.lead { margin-top: 12px; color: var(--lwm-muted); text-wrap: pretty; }
+.stack { display: grid; gap: 28px; margin-top: 28px; }
+
+/* a choice looks like an answer in the quiz */
+.picks { display: grid; gap: 9px; margin-top: 24px; }
+.pick { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 2px 16px; align-items: start; padding: 14px 20px 15px 18px; border-radius: var(--radius-btn); background: var(--lwm-surface-2); box-shadow: var(--lwm-shadow-row); cursor: pointer; transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast); }
+.pick:hover { background: color-mix(in oklab, var(--lwm-accent) 12%, var(--lwm-surface-2)); }
+.pick:active { transform: translateY(2px); }
+.pick:has(:checked) { background: color-mix(in oklab, var(--lwm-accent) 20%, var(--lwm-canvas)); box-shadow: inset 0 0 0 2px var(--lwm-accent-text); }
+.pick:has(:focus-visible) { outline: 3px solid var(--lwm-fg); outline-offset: 3px; }
+.pick > svg { width: 24px; height: 24px; margin-top: 1px; border: 2px solid var(--lwm-ring); border-radius: 6px; color: transparent; }
+.pick:has(:checked) > svg { border-color: transparent; background: var(--lwm-accent); color: var(--lwm-on-accent); }
+.pick > span { grid-column: 2; }
+.name { font-size: 20px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.about { font-size: 16px; line-height: 1.4; color: var(--lwm-muted); text-wrap: pretty; }
+
+.goals { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.legend { font-weight: 600; }
+.help { margin-top: 12px; font-size: 15px; line-height: 1.45; color: var(--lwm-muted); text-wrap: pretty; }
+.none { margin-top: 24px; font-size: 20px; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--lwm-line); }
+.foot > div { display: flex; gap: 10px; margin-left: auto; }
+.foot button[class~="btn"] { min-height: 52px; padding-inline: 24px; }
+
+@media (min-width: 700px) {
+  .steps { grid-template-columns: repeat(3, 150px); }
+  .flow { padding-top: 56px; }
+  .flow h1 { font-size: 48px; }
+  .lead { font-size: 20px; line-height: 1.4; }
+}
