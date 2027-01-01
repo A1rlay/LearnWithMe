@@ -1,3 +1,4 @@
+import { RichText } from "@/components/qm/rich-text";
 import { notFound, redirect } from "next/navigation";
 
 import { AnswerDisplay } from "@/components/qm/answer-display";
@@ -102,8 +103,8 @@ export default async function ProfileSessionPage({ params }: Props) {
                   <p className="eyebrow">
                     {idx + 1}. {answer.question.type.replace(/_/g, " ")}
                   </p>
-                  <p className="mt-1 font-semibold text-fg">
-                    {answer.question.prompt}
+                  <p className="mt-1 whitespace-pre-wrap font-semibold text-fg">
+                    <RichText text={answer.question.prompt} />
                   </p>
                 </div>
                 {answer.isCorrect === true && (

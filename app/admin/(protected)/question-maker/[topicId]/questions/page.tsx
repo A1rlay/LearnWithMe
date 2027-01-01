@@ -1,3 +1,4 @@
+import { RichText } from "@/components/qm/rich-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -47,7 +48,7 @@ export default async function QMQuestionsPage({ params }: Props) {
                 <p className="eyebrow">
                   {q.order}. {typeLabel[q.type] ?? q.type}
                 </p>
-                <p className="mt-1 font-semibold text-fg">{q.prompt}</p>
+                <p className="mt-1 whitespace-pre-wrap font-semibold text-fg"><RichText text={q.prompt} /></p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Link href={`/admin/question-maker/${topicId}/questions/${q.id}/edit`} className="rounded-full border border-line-strong px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-fg hover:text-fg">

@@ -72,7 +72,7 @@ export async function createQMQuestionAction(topicId: string, order: number, for
   await requireEditorOf({ kind: "qmTopic", id: topicId });
   const type = formData.get("type")?.toString() as QMQuestionType;
   if (!Object.values(QMQuestionType).includes(type)) throw new Error("Unknown question type.");
-  const prompt = str(formData, "prompt");
+  const prompt = str(formData, "prompt").replace(/\r\n/g, "\n"); // textareas submit CRLF
   const data = parseQuestionData(type, formData);
   await adminCreateQMQuestion({ topicId, order, type, prompt, hint: hintOf(formData), data });
   revalidatePath(`/admin/question-maker/${topicId}/questions`);
@@ -83,7 +83,7 @@ export async function updateQMQuestionAction(_topicId: string, questionId: strin
   await requireEditorOf({ kind: "qmQuestion", id: questionId });
   const type = formData.get("type")?.toString() as QMQuestionType;
   if (!Object.values(QMQuestionType).includes(type)) throw new Error("Unknown question type.");
-  const prompt = str(formData, "prompt");
+  const prompt = str(formData, "prompt").replace(/\r\n/g, "\n"); // textareas submit CRLF
   const data = parseQuestionData(type, formData);
   const q = await adminUpdateQMQuestion(questionId, { prompt, hint: hintOf(formData), data });
   revalidatePath(`/admin/question-maker/${q.topicId}/questions`);

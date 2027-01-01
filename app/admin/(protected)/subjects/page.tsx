@@ -49,7 +49,8 @@ export default async function SubjectsPage() {
                 <div>
                   <p className="font-semibold text-fg">{s.name}</p>
                   <p className="mt-0.5 text-xs text-muted">
-                    {s._count.skills} skills · {s._count.topics + s._count.qmTopics + s._count.spellRightSets} activities
+                    {s._count.skills} {s._count.skills === 1 ? "skill" : "skills"} · {s._count.topics + s._count.qmTopics + s._count.spellRightSets}{" "}
+                    {s._count.topics + s._count.qmTopics + s._count.spellRightSets === 1 ? "activity" : "activities"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

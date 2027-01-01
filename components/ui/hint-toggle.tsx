@@ -1,5 +1,6 @@
 "use client";
 
+import { RichText } from "@/components/qm/rich-text";
 import { useState } from "react";
 
 /** Optional hint the learner chooses to reveal. Parent should key it per question. */
@@ -19,7 +20,7 @@ export function HintToggle({ hint }: { hint: string | null | undefined }) {
         </svg>
         {open ? "Hide hint" : "Need a hint?"}
       </button>
-      {open && <p className="animate-enter mt-2 rounded-xl border border-warning/25 bg-warning/5 p-3 text-sm text-fg">{hint}</p>}
+      {open && <p className="animate-enter mt-2 rounded-xl border border-warning/25 bg-warning/5 p-3 text-sm text-fg"><RichText text={hint} /></p>}
     </div>
   );
 }

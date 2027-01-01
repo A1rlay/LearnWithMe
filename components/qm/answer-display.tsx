@@ -1,3 +1,4 @@
+import { RichText } from "@/components/qm/rich-text";
 import type { QMQuestionData } from "@/server/data/question-maker";
 
 export function AnswerDisplay({
@@ -25,7 +26,7 @@ export function AnswerDisplay({
             {i === questionData.correctIndex && <span className="font-bold">✓</span>}
             {i === chosen && chosen !== questionData.correctIndex && <span className="font-bold">✗</span>}
             {i !== questionData.correctIndex && i !== chosen && <span className="w-3" />}
-            {opt}
+            <span className="min-w-0"><RichText text={opt} /></span>
             {i === chosen && <span className="ml-auto text-xs opacity-70">(student)</span>}
           </div>
         ))}
