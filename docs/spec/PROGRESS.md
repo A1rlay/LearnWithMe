@@ -8,7 +8,7 @@ Local database for checks: postgresql://postgres:dev@localhost:5544/lwm
 - [ ] T-003 quiz rate limit, answers kept (after T-001)
 - [ ] T-004 spelling and video rate limit (after T-003)
 - [ ] T-005 retry and show-answer helpers (after T-001)
-- [ ] T-006 review inbox data and grading (independent)
+- [x] T-006 review inbox data and grading (independent)
 - [x] T-007 Today types and selection rules (independent)
 - [ ] T-008 path and next activity (after T-007)
 - [ ] T-009 week and buddy (after T-007)
