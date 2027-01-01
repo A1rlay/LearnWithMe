@@ -1,7 +1,7 @@
 {
   "since": "2027-01-01T07:07:00.173Z",
   "unit": "usd",
-  "ceiling": 40,
+  "ceiling": 60,
   "sessions": [
     "6bfe58e7-6602-46bd-94f2-37c6e127fd37"
   ]
