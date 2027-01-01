@@ -37,5 +37,5 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [ ] T-024 Studio: write and edit the five newer question types
 - [ ] T-025 team game: show answer (after T-024)
 - [ ] T-026 Studio: "To review" page and nav item
-- [ ] T-027 spelling: not-saved message and "Save again"
+- [x] T-027 spelling: not-saved message and "Save again"
 - [x] T-028 video checkpoint: failure messages
