@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import { requireEditorOf, requireSubjectEditor } from "@/lib/auth";
 import { int, pedagogy, str, subjectAndSkills } from "@/lib/form";
+import { parseNewTypeForm } from "@/lib/qm-authoring";
+import { isNewType } from "@/lib/qm-schemas";
 import { assertSubjectOffers, setActivitySubjectAndSkills } from "@/server/data/subjects";
 import {
   adminCreateQMTopic,
@@ -13,6 +15,7 @@ import {
   adminCreateQMQuestion,
   adminDeleteQMQuestion,
   adminUpdateQMQuestion,
+  adminGetQMQuestion,
   adminReviewQMAnswer,
   QMQuestionType,
 } from "@/server/data/question-maker";
@@ -68,24 +71,38 @@ const hintOf = (f: FormData) => f.get("hint")?.toString().trim().slice(0, 200) |
 
 // ─── Questions ────────────────────────────────────────────────────────────────
 
-export async function createQMQuestionAction(topicId: string, order: number, formData: FormData) {
+const TYPE_LOCKED = "To change the type, delete this question and add a new one.";
+
+export async function createQMQuestionAction(
+  topicId: string,
+  order: number,
+  formData: FormData,
+): Promise<{ error: string } | undefined> {
   await requireEditorOf({ kind: "qmTopic", id: topicId });
   const type = formData.get("type")?.toString() as QMQuestionType;
   if (!Object.values(QMQuestionType).includes(type)) throw new Error("Unknown question type.");
   const prompt = str(formData, "prompt").replace(/\r\n/g, "\n"); // textareas submit CRLF
-  const data = parseQuestionData(type, formData);
-  await adminCreateQMQuestion({ topicId, order, type, prompt, hint: hintOf(formData), data });
+  const read = readTypedData(type, formData);
+  if (!read.ok) return { error: read.error };
+  await adminCreateQMQuestion({ topicId, order, type, prompt, hint: hintOf(formData), data: read.data });
   revalidatePath(`/admin/question-maker/${topicId}/questions`);
   redirect(`/admin/question-maker/${topicId}/questions`);
 }
 
-export async function updateQMQuestionAction(_topicId: string, questionId: string, formData: FormData) {
+export async function updateQMQuestionAction(
+  _topicId: string,
+  questionId: string,
+  formData: FormData,
+): Promise<{ error: string } | undefined> {
   await requireEditorOf({ kind: "qmQuestion", id: questionId });
   const type = formData.get("type")?.toString() as QMQuestionType;
   if (!Object.values(QMQuestionType).includes(type)) throw new Error("Unknown question type.");
+  const existing = await adminGetQMQuestion(questionId);
+  if (existing && existing.type !== type) return { error: TYPE_LOCKED };
   const prompt = str(formData, "prompt").replace(/\r\n/g, "\n"); // textareas submit CRLF
-  const data = parseQuestionData(type, formData);
-  const q = await adminUpdateQMQuestion(questionId, { prompt, hint: hintOf(formData), data });
+  const read = readTypedData(type, formData);
+  if (!read.ok) return { error: read.error };
+  const q = await adminUpdateQMQuestion(questionId, { prompt, hint: hintOf(formData), data: read.data });
   revalidatePath(`/admin/question-maker/${q.topicId}/questions`);
   redirect(`/admin/question-maker/${q.topicId}/questions`);
 }
@@ -106,6 +123,13 @@ export async function reviewQMAnswerAction(sessionId: string, answerId: string, 
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+type TypedData = { ok: true; data: QMQuestionData } | { ok: false; error: string };
+
+function readTypedData(type: QMQuestionType, formData: FormData): TypedData {
+  if (isNewType(type)) return parseNewTypeForm(type, formData);
+  return { ok: true, data: parseQuestionData(type, formData) };
+}
 
 function parseQuestionData(type: QMQuestionType, formData: FormData): QMQuestionData {
   switch (type) {

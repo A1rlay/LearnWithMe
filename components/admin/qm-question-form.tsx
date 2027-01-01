@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
 import type {
   ClassifierData,
@@ -16,7 +16,7 @@ const inputClass =
 const labelClass = "text-sm font-medium text-fg";
 
 type Props = {
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<{ error: string } | undefined>;
   defaults?: {
     type: QMQuestionType;
     prompt: string;
@@ -28,6 +28,20 @@ type Props = {
 
 export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
   const [type, setType] = useState<QMQuestionType>(defaults?.type ?? "MULTIPLE_OPTION");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  // Submit through the action without a native form action, so a returned error
+  // keeps the typed fields (a native action would reset the form).
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    startTransition(async () => {
+      setError(null);
+      const result = await action(new FormData(form));
+      setError(result?.error ?? null);
+    });
+  }
 
   const moData = defaults?.type === "MULTIPLE_OPTION" ? (defaults.data as MultipleOptionData) : null;
   const oaData = defaults?.type === "OPEN_ANSWER" ? (defaults.data as { referenceAnswer: string }) : null;
@@ -35,7 +49,7 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
   const classifierData = defaults?.type === "CLASSIFIER" ? (defaults.data as ClassifierData) : null;
 
   return (
-    <form action={action} className="flex flex-col gap-6 card p-8">
+    <form onSubmit={onSubmit} className="flex flex-col gap-6 card p-8">
       <input type="hidden" name="type" value={type} />
 
       {/* Type selector */}
@@ -76,8 +90,9 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
       {type === "MATCHER" && <MatcherFields defaults={matcherData ?? undefined} />}
       {type === "CLASSIFIER" && <ClassifierFields defaults={classifierData ?? undefined} />}
 
-      <div className="pt-2">
-        <button type="submit" className="btn btn-primary">
+      <div className="flex flex-col gap-3 pt-2">
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <button type="submit" disabled={pending} className="btn btn-primary">
           {submitLabel}
         </button>
       </div>
