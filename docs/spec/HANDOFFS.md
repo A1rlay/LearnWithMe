@@ -6,3 +6,9 @@
 **Open:** C rejected, A and B mixed (owner, 2027-01-01; see `reference/DIRECTION-INPUT.md`). Then: light theme, tokens, the other screens, and specs for the learning gaps.
 **Risks:** the soft run is planned for 2027-01-04, before the redesign can be live.
 **Spend:** $5.42 measured after the three directions.
+
+### main session - Build, learning gaps logic (T-001 to T-010) - 2027-01-01
+**Did:** ten logic cards built in parallel worktrees, each diff read, checks re-run on the branch. `next build`, lint and all ten check scripts pass together. Browser at 390: a quiz submits and shows its review; over the limit the message shows, the answers stay, nothing is stored, and the same submit works once the limit lifts.
+**Found while merging:** `next.step.total` counted the activities of a step instead of the steps of the path (card T-008 was ambiguous). Card, code and check fixed.
+**Not checked in a browser:** the video checkpoint and spelling limits, and Studio errors for the new question types (they have no screens yet).
+**Next:** owner approves direction D (path and moon), then screen cards for S1 to S6 and the home on `getToday`. S1 ships before S2.
