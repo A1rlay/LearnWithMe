@@ -11,7 +11,7 @@ export default async function WelcomePage() {
   if (!(await needsOnboarding(userId))) redirect("/");
   const subjects = await getPickableSubjectsWithCounts();
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-2xl flex-col justify-center px-4 py-12 sm:px-6">
+    <main>
       <WelcomeFlow name={name} subjects={subjects} />
     </main>
   );
