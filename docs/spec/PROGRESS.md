@@ -34,3 +34,8 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-021 home: six small faults seen on the real page (after T-016)
 - [x] T-022 quiz: four small faults seen on the real page (after T-019, T-020)
 - [x] T-023 results page margins, plain right answer, one page edge (after T-020 to T-022)
+- [ ] T-024 Studio: write and edit the five newer question types
+- [ ] T-025 team game: show answer (after T-024)
+- [ ] T-026 Studio: "To review" page and nav item
+- [ ] T-027 spelling: not-saved message and "Save again"
+- [ ] T-028 video checkpoint: failure messages
