@@ -86,7 +86,7 @@ grep -c "submitQuizAction(" "app/question-maker/[topicId]/quiz-client.tsx"   # p
 npm run build
 git status --porcelain -uall -- . ':!docs/spec'   # only the paths above
 ```
-- [ ] `npx next start -p 3959` with DATABASE_URL and DATABASE_URL_UNPOOLED on localhost:5544 and `AUTH_SECRET=dev`; `QUIZ_ID=<id> node docs/spec/checks/renders.mjs T-019 3959` with the same variables prints "T-019 renders ok". `<id>` is the quiz id in the home button's link for `sofia` (`/question-maker/<id>`). Stop the server by its pid.
+- [ ] `npx next start -p 3959` with DATABASE_URL and DATABASE_URL_UNPOOLED on localhost:5544 and `AUTH_SECRET=dev`; `QUIZ_ID=<id> node docs/spec/checks/renders.mjs T-019 3959` with the same variables prints "T-019 renders ok". `<id>` is `cmycncmr2001jjhwrhrlhgsl2` (a seeded quiz in the local test database). Stop the server by its pid.
 
 ## If blocked
 Stop. Append the question to docs/spec/BLOCKED.md with this card's ID and spec line. Do not guess or ship a simpler version.

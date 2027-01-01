@@ -9,6 +9,7 @@
 - lib/qm-text.ts §shuffledOrder, §scrambleWord; lib/qm-schemas.ts §readData
 - docs/spec/reference/copy-home-quiz.md §Quiz
 - components/qm/rich-text.tsx
+- server/data/question-maker.ts §JSON data shapes per question type, and the `QMQuestionDetail` type
 
 ## Files
 | Path | Action | Must export |
@@ -26,7 +27,7 @@
 Touch nothing else.
 
 ## Spec
-1. `AnswerInput` switches on `question.type`. For the five newer types it parses with `readData` and draws nothing when that is null; for the older four it reads `question.data` as `quiz-client.tsx` does today. Options, prompts and hints go through `RichText`; typed and sorted texts are plain.
+1. `AnswerInput` switches on `question.type`. For the five newer types it parses with `readData` and draws nothing when that is null; for the older four it reads `const data = question.data as QMQuestionData;` and then `data as MultipleOptionData` (or `MatcherData`, `ClassifierData`), types imported with `import type` from `@/server/data/question-maker`. These two single assertions are allowed. Right answers: `data.correctIndex` for multiple choice (the `right` of `ChoiceRows`), `isTrue` for true or false (row 0 is True, row 1 is False), `value[i] === i` for pair `i`, `value[i] === data.items[i].categoryIndex` for item `i`. Options, prompts and hints go through `RichText`; typed and sorted texts are plain.
 2. The parent owns the value. An input keeps only what is not part of the answer: which item is being moved, whether the card is turned. `mark === null`: open. Otherwise locked: nothing calls `onChange`, buttons get `aria-disabled="true"` (never `disabled`, so focus stays), text fields get `readOnly`.
 3. Everything that can be pressed is a `<button type="button">`. No drag and drop, no `Math.random`. Orders come from `shuffledOrder(texts, question.id)`.
 4. `ChoiceRows({ rows, chosen, right, marked, label, onPick })`: `<ul className={c.answers} aria-label={label}>` of `.answer` rows, as in Exact values. `rows: React.ReactNode[]`, `right: number | null`. When marked: the right row gets `data-mark="right"` and the tick, a chosen wrong row `miss` and the cross, others `rest`; `right === null` (flashcards): the chosen row is `mine`, others `rest`. Words: the chosen row "Your answer", the right row when not chosen "Right answer".
