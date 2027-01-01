@@ -22,7 +22,7 @@ Touch nothing else.
 2. `getLastPractice`: one raw query, latest practice per subject over QMSession and SpellRightSession (`completedAt`), VideoProgress (`completedAt`) and VideoAnswer (`createdAt`), joined to the subject. The first three are `timestamp` holding UTC: read `AT TIME ZONE 'UTC'`. VideoAnswer is already `timestamptz`.
 3. `getSubjectPaths` loads, each with one `findMany` over all `subjectIds`: experts with STAFF role and roadmap (ordered by `order`, with section), topics, quizzes, sets; plus one `getDoneIds`. No query inside a loop.
 4. Per subject apply §6.2 with `pickPathExpert` and `pickNext`. `connected` = expert id in `connectedIds`; `blocked` = in `blockedIds`; `authoredLatest` = made the finished activity with the latest completion in that subject (none finished: false for all; one extra raw query across all subjects is allowed).
-5. `stepIds[i]` lists the activity ids of step i, for computing the buddy's step.
+5. `next.step` is the place in the course: `number` is the step (from 1), `total` is how many steps the path has, not how many activities the step holds. `stepIds[i]` lists the activity ids of step i, for computing the buddy's step.
 6. `href` of the expert is `/subjects/<subjectId>/experts/<username>`.
 
 ## Stubs

@@ -247,7 +247,7 @@ export async function getSubjectPaths(
       const step = stepIndex === null ? null : steps[stepIndex];
       next = {
         ...nextItem.ref,
-        step: stepIndex === null || step === null ? null : { number: stepIndex + 1, total: stepIds[stepIndex].length, name: step.name },
+        step: stepIndex === null || step === null ? null : { number: stepIndex + 1, total: steps.length, name: step.name },
       };
       if (pathRow !== null && step !== null) {
         expert = expertView(s.id, pathRow, step.note);

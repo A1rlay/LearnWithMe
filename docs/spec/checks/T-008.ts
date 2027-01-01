@@ -28,6 +28,7 @@ async function main() {
     }
     withPath++;
     assert.equal(r.path.steps.length, r.stepIds.length);
+    if (r.next?.step) assert.equal(r.next.step.total, r.path.steps.length, "next.step.total counts the steps of the path");
     r.path.steps.forEach((st, i) => assert.equal(st.total, r.stepIds[i].length, `step ${st.number} total`));
 
     const blockedExpert = r.path.expert.id;
