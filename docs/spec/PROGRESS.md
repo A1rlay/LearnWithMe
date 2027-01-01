@@ -10,7 +10,7 @@ Local database for checks: postgresql://postgres:dev@localhost:5544/lwm
 - [ ] T-005 retry and show-answer helpers (after T-001)
 - [x] T-006 review inbox data and grading (independent)
 - [x] T-007 Today types and selection rules (independent)
-- [ ] T-008 path and next activity (after T-007)
+- [x] T-008 path and next activity (after T-007)
 - [x] T-009 week and buddy (after T-007)
 - [ ] T-010 getToday (after T-007, T-008, T-009)
 

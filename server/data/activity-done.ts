@@ -7,9 +7,14 @@ import { prisma } from "@/server/db";
  * Ids are cuids, so one Set is safe across the three kinds.
  */
 export async function getDoneActivityIds(userId: string, subjectId: string): Promise<Set<string>> {
+  return getDoneIds(userId, [subjectId]);
+}
+
+/** The same rule as getDoneActivityIds, for several subjects in one set of queries. */
+export async function getDoneIds(userId: string, subjectIds: string[]): Promise<Set<string>> {
   const [topics, quizzes, sets] = await Promise.all([
     prisma.topic.findMany({
-      where: { subjectId, videos: { some: {} } },
+      where: { subjectId: { in: subjectIds }, videos: { some: {} } },
       select: {
         id: true,
         _count: { select: { videos: true } },
@@ -17,12 +22,12 @@ export async function getDoneActivityIds(userId: string, subjectId: string): Pro
       },
     }),
     prisma.qMSession.findMany({
-      where: { userId, completedAt: { not: null }, topic: { subjectId } },
+      where: { userId, completedAt: { not: null }, topic: { subjectId: { in: subjectIds } } },
       distinct: ["topicId"],
       select: { topicId: true },
     }),
     prisma.spellRightSession.findMany({
-      where: { userId, completedAt: { not: null }, set: { subjectId } },
+      where: { userId, completedAt: { not: null }, set: { subjectId: { in: subjectIds } } },
       distinct: ["setId"],
       select: { setId: true },
     }),
