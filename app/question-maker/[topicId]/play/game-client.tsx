@@ -1,5 +1,6 @@
 "use client";
 
+import { RichText } from "@/components/qm/rich-text";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -249,7 +250,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
             {currentQuestion.type.replace(/_/g, " ")}
           </p>
           <h2 className="whitespace-pre-wrap text-3xl font-extrabold text-fg leading-snug">
-            {currentQuestion.prompt}
+            <RichText text={currentQuestion.prompt} />
           </h2>
 
           {/* Show answer hints for game mode */}
@@ -258,7 +259,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
               {(data.options as string[]).map((opt, i) => (
                 <div key={i} className="rounded-2xl border border-line-strong bg-surface-3 px-4 py-3 text-left text-sm text-fg">
                   <span className="font-bold text-subtle mr-2">{String.fromCharCode(65 + i)}.</span>
-                  {opt}
+                  <RichText text={opt} />
                 </div>
               ))}
             </div>

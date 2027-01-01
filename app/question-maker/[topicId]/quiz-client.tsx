@@ -1,5 +1,6 @@
 "use client";
 
+import { RichText } from "@/components/qm/rich-text";
 import { ActivityInstructions } from "@/components/ui/activity-instructions";
 import { HintToggle } from "@/components/ui/hint-toggle";
 import { Spinner } from "@/components/ui/spinner";
@@ -99,7 +100,7 @@ export function QuizClient({ topic, topicId }: Props) {
         <p className="eyebrow">
           Question {step + 1}
         </p>
-        <h2 className="mt-2 whitespace-pre-wrap text-2xl font-bold text-fg">{current.prompt}</h2>
+        <h2 className="mt-2 whitespace-pre-wrap text-2xl font-bold text-fg"><RichText text={current.prompt} /></h2>
         <HintToggle key={current.id} hint={current.hint} />
       </div>
 
@@ -201,7 +202,7 @@ function MultipleOptionInput({
               : "border-line-strong text-muted hover:border-fg"
           }`}
         >
-          {opt}
+          <RichText text={opt} />
         </button>
       ))}
     </div>
@@ -679,7 +680,7 @@ function QuestionReview({ index, scored }: { index: number; scored: ScoredAnswer
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-text">
             {index + 1}. {question.type.replace("_", " ")}
           </p>
-          <p className="mt-1 whitespace-pre-wrap font-semibold text-fg">{question.prompt}</p>
+          <p className="mt-1 whitespace-pre-wrap font-semibold text-fg"><RichText text={question.prompt} /></p>
         </div>
         {isCorrect === true && (
           <span className="shrink-0 rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-accent-text">
@@ -724,7 +725,7 @@ function ReviewMultipleOption({ data, answer }: { data: MultipleOptionData; answ
           <span className="w-4 shrink-0 text-center font-bold text-xs">
             {i === data.correctIndex ? "✓" : i === chosen ? "✗" : ""}
           </span>
-          <span className="flex-1">{opt}</span>
+          <span className="flex-1"><RichText text={opt} /></span>
           {i === chosen && i !== data.correctIndex && (
             <span className="text-xs opacity-60">your answer</span>
           )}

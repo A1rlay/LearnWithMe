@@ -84,7 +84,7 @@ export default async function HomePage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-display text-3xl text-fg">{s.name}</h3>
-                      <span className="chip font-mono">{activities} activities</span>
+                      <span className="chip font-mono">{activities} {activities === 1 ? "activity" : "activities"}</span>
                     </div>
                     {s.description && <p className="text-sm leading-relaxed text-muted">{s.description}</p>}
                     {s.skills.length > 0 && (

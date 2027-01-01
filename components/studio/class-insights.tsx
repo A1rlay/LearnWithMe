@@ -1,3 +1,4 @@
+import { RichText } from "@/components/qm/rich-text";
 import Link from "next/link";
 
 import { GoalRing } from "@/components/progress/goal-ring";
@@ -79,7 +80,7 @@ export function ClassInsights({ students, missed }: { students: StudentInsight[]
               {missed.map((q) => (
                 <li key={`${q.kind}-${q.id}`} className="flex items-start justify-between gap-3 py-2.5">
                   <span className="min-w-0">
-                    <span className="block text-sm text-fg">{q.prompt}</span>
+                    <span className="block whitespace-pre-wrap text-sm text-fg"><RichText text={q.prompt} /></span>
                     <span className="block text-xs text-subtle">{q.kind} · {q.activity}</span>
                   </span>
                   <span className="shrink-0 text-right font-mono text-xs">

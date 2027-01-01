@@ -84,9 +84,9 @@ const SUBJECTS: SubjectSpec[] = [
           "Printing text on the screen",
           "Connecting to the internet",
         ], 0),
-        mc("After these two lines, what is x?\n\nx = 5\nx = x + 2", ["5", "2", "7", "52"], 2, "The right side is worked out first, using the old x."),
-        mc("What does this print when age is 13?\n\nif age >= 13:\n    print(\"ok\")", ["ok", "Nothing", "An error", "13"], 0, ">= means “greater than or equal to”."),
-        mc("What does this print?\n\nfor i in range(3):\n    print(i)", ["1 2 3", "0 1 2", "0 1 2 3", "3"], 1, "range(3) starts at 0 and stops before 3."),
+        mc("After these two lines, what is x?\n\n```\nx = 5\nx = x + 2\n```", ["5", "2", "7", "52"], 2, "The right side is worked out first, using the old x."),
+        mc("What does this print when age is 13?\n\n```\nif age >= 13:\n    print(\"ok\")\n```", ["ok", "Nothing", "An error", "13"], 0, ">= means “greater than or equal to”."),
+        mc("What does this print?\n\n```\nfor i in range(3):\n    print(i)\n```", ["1 2 3", "0 1 2", "0 1 2 3", "3"], 1, "range(3) starts at 0 and stops before 3."),
         mc("What is the value of: True and False", ["True", "False", "An error", "None"], 1, "“and” is only True when both sides are True."),
         {
           type: "MATCHER",
@@ -109,7 +109,7 @@ const SUBJECTS: SubjectSpec[] = [
             { text: "else", categoryIndex: 1 },
           ] },
         },
-        mc("This should print 1 to 5, but it prints 1 to 4. What's the fix?\n\nfor i in range(1, 5):\n    print(i)", [
+        mc("This should print 1 to 5, but it prints 1 to 4. What's the fix?\n\n```\nfor i in range(1, 5):\n    print(i)\n```", [
           "range(1, 6)",
           "range(0, 5)",
           "range(1, 4)",

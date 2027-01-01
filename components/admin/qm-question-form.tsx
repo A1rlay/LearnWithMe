@@ -62,7 +62,8 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
       {/* Prompt */}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="prompt" className={labelClass}>Prompt <span className="text-accent-text">*</span></label>
-        <input id="prompt" name="prompt" defaultValue={defaults?.prompt} required className={inputClass} />
+        <textarea id="prompt" name="prompt" rows={4} defaultValue={defaults?.prompt} required className={inputClass} />
+        <p className="text-xs text-subtle">For code, put ``` on its own line before and after it.</p>
       </div>
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-fg">Hint (optional)</span>

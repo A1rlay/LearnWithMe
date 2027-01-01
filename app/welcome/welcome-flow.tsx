@@ -72,7 +72,7 @@ export function WelcomeFlow({ name, subjects }: { name: string; subjects: Subjec
                     </span>
                     {s.description && <span className="text-sm text-muted">{s.description}</span>}
                     <span className="font-mono text-xs text-subtle">
-                      {s.activities} activities · {s.learners} {s.learners === 1 ? "learner" : "learners"}
+                      {s.activities} {s.activities === 1 ? "activity" : "activities"} · {s.learners} {s.learners === 1 ? "learner" : "learners"}
                     </span>
                   </label>
                 );
