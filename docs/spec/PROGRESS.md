@@ -41,7 +41,7 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-028 video checkpoint: failure messages
 - [x] T-029 inbox item leaves at once; video offline message
 - [x] T-030 shared pieces for the learner screens (before T-031 to T-038)
-- [ ] T-031 signed-out home and the list of subjects
+- [x] T-031 signed-out home and the list of subjects
 - [x] T-032 sign in and join
 - [ ] T-033 welcome
 - [ ] T-034 subject page
