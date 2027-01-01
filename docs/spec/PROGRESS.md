@@ -17,3 +17,17 @@ Local database for checks: postgresql://postgres:dev@localhost:5544/lwm
 
 Screen work (no cards yet, frontend-senior after the look is approved): learning-gaps.md S1 to S6,
 and the learner home that reads getToday. S1 must ship before S2.
+
+## Night walk: look, home, quiz
+
+Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `reference/scene/`. Cards in one wave share no files.
+
+- [ ] T-012 new colours and typeface for the whole app (after T-011, wave 1)
+- [ ] T-014 the night scene as components (no dependencies, wave 1)
+- [ ] T-017 quiz rules (after T-011, wave 1)
+- [ ] T-013 header, tab bar, a page for subjects (after T-012, wave 2)
+- [ ] T-015 everything the home says (after T-014, wave 2)
+- [ ] T-018 answer inputs for nine types (after T-012, T-017, wave 2)
+- [ ] T-016 the learner home (after T-012, T-013, T-014, T-015, wave 3)
+- [ ] T-019 quiz screen with a verdict after every answer (after T-012, T-014, T-017, T-018, wave 3)
+- [ ] T-020 results, practice round, self-rated cards (after T-019, wave 4)
