@@ -1,10 +1,9 @@
 /** Two overlapping circles: you, and the person you learn with. */
-export function LogoMark({ size = 28 }: { size?: number }) {
+export function LogoMark({ size = 27 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="26" cy="32" r="13" fill="var(--color-series-now)" />
-      <circle cx="38" cy="32" r="13" fill="var(--color-series-then)" fillOpacity={0.85} />
-      <path d="M32 20.4a13 13 0 0 1 0 23.2a13 13 0 0 1 0-23.2z" fill="var(--color-fg)" />
+    <svg width={size} height={size} viewBox="0 0 27 27" aria-hidden="true">
+      <path d="M13 2A11.5 11.5 0 0 0 13 25A15 15 0 0 1 13 2z" fill="var(--lwm-series-now)" />
+      <path d="M16 5.5A9 9 0 0 1 16 21.5A12 12 0 0 0 16 5.5z" fill="var(--lwm-buddy)" />
     </svg>
   );
 }
@@ -13,9 +12,7 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2">
       <LogoMark />
-      <span className="text-[15px] font-semibold tracking-tight text-fg">
-        Learn <span className="font-display text-[18px] italic text-accent-text">with</span> me
-      </span>
+      <span className="text-lg font-semibold tracking-[-0.01em] text-fg wide:text-xl">Learn with me</span>
     </span>
   );
 }

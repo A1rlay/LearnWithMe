@@ -37,7 +37,7 @@ export default async function QMSessionsPage({ searchParams }: Props) {
             href={`/admin/question-maker/sessions?topicId=${t.id}`}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
               t.id === topicId
-                ? "bg-accent text-fg"
+                ? "bg-accent text-on-accent"
                 : "border border-line-strong text-muted hover:border-fg hover:text-fg"
             }`}
           >

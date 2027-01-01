@@ -63,7 +63,7 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
               onClick={() => setType(t)}
               className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors ${
                 type === t
-                  ? "border-accent-text bg-accent text-fg"
+                  ? "border-accent-text bg-accent text-on-accent"
                   : "border-line-strong text-muted hover:border-fg hover:text-fg"
               }`}
             >
@@ -116,7 +116,7 @@ function MultipleOptionFields({ defaults }: { defaults?: MultipleOptionData }) {
         <span className="text-xs text-subtle">Number of options:</span>
         {[2, 3, 4, 5, 6].map((n) => (
           <button key={n} type="button" onClick={() => setOptionCount(n)}
-            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${optionCount === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}>
+            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${optionCount === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}>
             {n}
           </button>
         ))}
@@ -276,7 +276,7 @@ function MatcherFields({ defaults }: { defaults?: MatcherData }) {
         <span className="text-xs text-subtle">Number of pairs:</span>
         {[2, 3, 4, 5, 6, 7, 8].map((n) => (
           <button key={n} type="button" onClick={() => changeCount(n)}
-            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${count === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}>
+            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${count === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}>
             {n}
           </button>
         ))}
@@ -411,7 +411,7 @@ function ClassifierFields({ defaults }: { defaults?: ClassifierData }) {
           <span className="text-xs text-subtle">Number:</span>
           {[2, 3, 4].map((n) => (
             <button key={n} type="button" onClick={() => setCatCount(n)}
-              className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${catCount === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}>
+              className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${catCount === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}>
               {n}
             </button>
           ))}

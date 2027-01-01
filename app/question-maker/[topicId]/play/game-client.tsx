@@ -120,7 +120,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
                     key={n}
                     type="button"
                     onClick={() => setTeamCount(n)}
-                    className={`h-10 w-10 rounded-full text-sm font-bold transition-colors ${teamCount === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}
+                    className={`h-10 w-10 rounded-full text-sm font-bold transition-colors ${teamCount === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}
                   >
                     {n}
                   </button>
