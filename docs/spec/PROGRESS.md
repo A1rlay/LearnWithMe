@@ -49,4 +49,4 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [ ] T-036 messages
 - [ ] T-037 public profile
 - [ ] T-038 settings
-- [ ] T-039 a reviewed answer leaves the list by itself
+- [x] T-039 a reviewed answer leaves the list by itself

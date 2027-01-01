@@ -15,19 +15,24 @@ export type ReviewItem = Omit<PendingReview, "answeredAt"> & { answeredIso: stri
 type Save = (answerId: string, isCorrect: boolean) => Promise<GradeResult>;
 
 export function ReviewList(p: { items: ReviewItem[]; total: number }): React.JSX.Element {
-  const { items, total } = p;
   const router = useRouter();
   const [status, setStatus] = useState("");
   const statusRef = useRef<HTMLParagraphElement>(null);
   const focusAfterSave = useRef<{ savedId: string; nextId: string | null } | null>(null);
+  // Saved here. The refreshed page can arrive late, so the list hides these itself.
+  const [gone, setGone] = useState<readonly string[]>([]);
+  const items = p.items.filter((item) => !gone.includes(item.answerId));
+  const total = p.total - (p.items.length - items.length);
 
   useEffect(() => {
+    if (gone.length === 0) return;
+    router.refresh();
     const pending = focusAfterSave.current;
-    if (!pending || items.some((item) => item.answerId === pending.savedId)) return;
+    if (!pending) return;
     focusAfterSave.current = null;
     const next = pending.nextId === null ? null : document.getElementById(`review-${pending.nextId}`);
     (next ?? statusRef.current)?.focus();
-  }, [items]);
+  }, [gone, router]);
 
   async function save(answerId: string, isCorrect: boolean): Promise<GradeResult> {
     setStatus("");
@@ -38,8 +43,7 @@ export function ReviewList(p: { items: ReviewItem[]; total: number }): React.JSX
       const result = await gradeAnswerAction(answerId, isCorrect);
       if (result === "saved") {
         setStatus("Saved.");
-        // The action's own refresh can stay unshown until the next event.
-        router.refresh();
+        setGone((ids) => [...ids, answerId]);
       } else focusAfterSave.current = null;
       return result;
     } catch (error) {
