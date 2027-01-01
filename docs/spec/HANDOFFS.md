@@ -25,3 +25,11 @@
 **Not checked:** a real phone, a screen reader, the home without scripts or WebGL, the video and spelling limits in a browser.
 **Open:** the Studio buttons and forms for the five new types, the expert review inbox page, "show answer" in the team game, limit messages on spelling and video, then the look of the remaining screens.
 **Spend:** $34.38 measured of $40.
+
+### main session - Missing features and learner screens built (T-024 to T-040) - 2027-01-01
+**Did:** Studio forms for the five newer question types, the review inbox, "Show answer" in the team game, limit and failure messages for spelling and video, and the new look for the signed-out home, sign in, join, welcome, subject, buddies, messages, profile and settings.
+**Checked:** typecheck, lint, build, all 13 check scripts, `spec-audit.sh` and the Renders tables of T-026, T-031, T-032 and T-035 to T-038 pass. In a browser: each feature including going over the limits; a new learner from the signed-out home through join and welcome to a first activity, then buddies, settings, a project, a message and signing back in; 68 page views at 1440 and 390 without errors; signed-out home, subject and profile in Firefox. A learner who opens the inbox is sent home and receives no data.
+**Found and fixed on the way:** a graded answer stayed in the list (T-029, T-039); an offline video answer said nothing (T-029); the practice calendar differed between server and browser in non-US browsers (T-040).
+**Known:** the "To review" number in the Studio nav can stay one behind until the next page. Speed: the signed-out picture is ready after 1.1 to 1.3 s on a laptop and 1.9 s with the processor slowed four times.
+**Not checked:** a real phone, a screen reader, pages without scripts or WebGL. Team game and spelling results keep their older layout.
+**Spend:** about $44 of $60.
