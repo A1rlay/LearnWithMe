@@ -1,5 +1,5 @@
-/** Initials avatar; hue is stable per username so people are recognisable. */
-export function Avatar({ name, username, size = 40, mine = false }: { name: string; username: string; size?: number; mine?: boolean }) {
+/** Initials avatar. */
+export function Avatar({ name, username, size = 40, mine = false, buddy = false }: { name: string; username: string; size?: number; mine?: boolean; buddy?: boolean }) {
   const initials =
     name
       .split(/\s+/)
@@ -7,8 +7,11 @@ export function Avatar({ name, username, size = 40, mine = false }: { name: stri
       .join("")
       .slice(0, 2)
       .toUpperCase() || username.slice(0, 2).toUpperCase();
-  let h = 0;
-  for (const ch of username) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  const face = mine
+    ? { background: "var(--lwm-accent)", color: "var(--lwm-on-accent)" }
+    : buddy
+      ? { background: "var(--lwm-buddy)", color: "var(--lwm-canvas)" }
+      : { background: "var(--lwm-surface-3)", color: "var(--lwm-fg)" };
   return (
     <span
       aria-hidden="true"
@@ -17,9 +20,7 @@ export function Avatar({ name, username, size = 40, mine = false }: { name: stri
         width: size,
         height: size,
         fontSize: size * 0.38,
-        background: mine ? "var(--lwm-accent)" : `hsl(${h} 45% 24%)`,
-        color: mine ? "var(--lwm-on-accent)" : `hsl(${h} 80% 82%)`,
-        boxShadow: mine ? "none" : `0 0 0 1px hsl(${h} 50% 40% / 0.5)`,
+        ...face,
       }}
     >
       {initials}

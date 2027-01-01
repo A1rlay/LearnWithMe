@@ -40,7 +40,7 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-027 spelling: not-saved message and "Save again"
 - [x] T-028 video checkpoint: failure messages
 - [x] T-029 inbox item leaves at once; video offline message
-- [ ] T-030 shared pieces for the learner screens (before T-031 to T-038)
+- [x] T-030 shared pieces for the learner screens (before T-031 to T-038)
 - [ ] T-031 signed-out home and the list of subjects
 - [ ] T-032 sign in and join
 - [ ] T-033 welcome
