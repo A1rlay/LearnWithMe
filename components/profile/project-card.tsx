@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 import { deleteProjectAction } from "@/app/u/actions";
+import u from "@/app/u/[username]/profile.module.css";
+import p from "@/components/ui/page.module.css";
 import { ProjectForm } from "./project-form";
 
 export type Project = {
@@ -15,51 +17,43 @@ export type Project = {
 };
 
 const STATUS = {
-  PLANNED: { label: "Planned", dot: "bg-subtle" },
-  ACTIVE: { label: "In progress", dot: "bg-series-now" },
-  DONE: { label: "Done", dot: "bg-series-then" },
+  PLANNED: "Planned",
+  ACTIVE: "In progress",
+  DONE: "Done",
 } as const;
 
-export function ProjectCard({ p, editable, subjects }: { p: Project; editable: boolean; subjects: { id: string; name: string }[] }) {
+export function ProjectCard({ p: project, editable, subjects }: { p: Project; editable: boolean; subjects: { id: string; name: string }[] }) {
   const [editing, setEditing] = useState(false);
   if (editing) {
     return (
-      <li className="card p-4">
+      <li className={`${p.row} py-5`}>
         <ProjectForm
-          projectId={p.id}
+          projectId={project.id}
           subjects={subjects}
-          defaults={{ title: p.title, description: p.description, url: p.url, status: p.status, subjectId: p.subject?.id ?? null }}
+          defaults={{ title: project.title, description: project.description, url: project.url, status: project.status, subjectId: project.subject?.id ?? null }}
           onDone={() => setEditing(false)}
         />
       </li>
     );
   }
   return (
-    <li className="card flex flex-col gap-2 p-4">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="flex items-center gap-2 font-semibold text-fg">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-subtle" aria-hidden="true">
-            <path d="M4 4h16v16H4z" /><path d="M4 9h16M9 9v11" />
-          </svg>
-          {p.url ? (
-            <a href={p.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-accent-text hover:underline">{p.title}</a>
-          ) : (
-            <span>{p.title}</span>
-          )}
-        </h3>
-        <span className="chip shrink-0">{p.subject ? p.subject.name : "Personal"}</span>
-      </div>
-      {p.description && <p className="text-sm text-muted">{p.description}</p>}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-subtle">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 rounded-full ${STATUS[p.status].dot}`} />
-          {STATUS[p.status].label}
-        </span>
+    <li className={`${p.row} ${u.project}`}>
+      <h3>
+        {project.url ? (
+          <a href={project.url} target="_blank" rel="noopener noreferrer nofollow ugc">{project.title}</a>
+        ) : (
+          <span>{project.title}</span>
+        )}
+      </h3>
+      {project.description && <p>{project.description}</p>}
+      <div className={u.meta}>
+        <b data-done={project.status === "DONE" ? "" : undefined}>{STATUS[project.status]}</b>
+        <span>{project.subject ? project.subject.name : "Personal"}</span>
         {editable && (
-          <span className="flex items-center gap-3">
-            <button type="button" onClick={() => setEditing(true)} className="hover:text-fg">Edit</button>
-            <form action={deleteProjectAction.bind(null, p.id)}>
-              <button type="submit" className="hover:text-danger">Delete</button>
+          <span>
+            <button type="button" onClick={() => setEditing(true)} className={p.quiet}>Edit</button>
+            <form action={deleteProjectAction.bind(null, project.id)}>
+              <button type="submit" className={p.quiet}>Delete</button>
             </form>
           </span>
         )}
