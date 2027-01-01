@@ -19,7 +19,7 @@ a holiday dip would wipe out the signal.
 
 | Phase | Dates | Who |
 |---|---|---|
-| Soft run | 2027-01-04 → 01-17 | 2–3 friendly testers walk the whole journey and report what breaks. Not counted in the numbers. |
+| Soft run | Starts when the new home and quiz are live (moved from 2027-01-04), ends by 2027-01-17 | 2–3 friendly testers walk the whole journey and report what breaks. Not counted in the numbers. |
 | Fixes + expert prep | 2027-01-18 → 01-24 | Fix what the soft run found; experts finish the readiness checklist |
 | Measured pilot: invites | 2027-01-25 → 01-31 | All 10 learners sign up this week |
 | Measured pilot: runs | → 2027-02-28 | 4 learner weeks each |
