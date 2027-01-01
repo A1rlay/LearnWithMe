@@ -3,7 +3,7 @@
 Contract: `reference/learning-gaps.md`. Build in this order. All cards are `lane: logic`.
 Local database for checks: postgresql://postgres:dev@localhost:5544/lwm
 
-- [ ] T-001 grading: new question types (no dependencies)
+- [x] T-001 grading: new question types (no dependencies)
 - [ ] T-002 authoring boundary (after T-001)
 - [ ] T-003 quiz rate limit, answers kept (after T-001)
 - [ ] T-004 spelling and video rate limit (after T-003)
