@@ -1,4 +1,4 @@
-import { NEW_TYPE_SCHEMAS, type NewQMType } from "@/lib/qm-schemas";
+import { EXPLANATION_MSG, NEW_TYPE_SCHEMAS, type NewQMType } from "@/lib/qm-schemas";
 import type { QMQuestionData } from "@/server/data/question-maker";
 
 export type NewTypeForm = { ok: true; data: QMQuestionData } | { ok: false; error: string };
@@ -42,4 +42,13 @@ export function parseNewTypeForm(type: NewQMType, formData: FormData): NewTypeFo
   const parsed = NEW_TYPE_SCHEMAS[type].safeParse(fieldsOf(type, formData));
   if (parsed.success) return { ok: true, data: parsed.data };
   return { ok: false, error: parsed.error.issues[0]?.message ?? "" };
+}
+
+/** The optional "why" on a multiple-choice question. Empty means no reason is stored. */
+export function readExplanation(formData: FormData):
+  { ok: true; explanation?: string } | { ok: false; error: string } {
+  const explanation = (formData.get("mo_explanation")?.toString() ?? "").replace(/\r\n/g, "\n").trim();
+  if (explanation === "") return { ok: true };
+  if (explanation.length > 500) return { ok: false, error: EXPLANATION_MSG };
+  return { ok: true, explanation };
 }

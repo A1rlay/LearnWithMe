@@ -10,6 +10,7 @@ export { QMQuestionType };
 export type MultipleOptionData = {
   options: string[];
   correctIndex: number;
+  explanation?: string;
 };
 
 export type OpenAnswerData = {

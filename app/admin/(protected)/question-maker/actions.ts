@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { requireEditorOf, requireSubjectEditor } from "@/lib/auth";
 import { int, pedagogy, str, subjectAndSkills } from "@/lib/form";
-import { parseNewTypeForm } from "@/lib/qm-authoring";
+import { parseNewTypeForm, readExplanation } from "@/lib/qm-authoring";
 import { isNewType } from "@/lib/qm-schemas";
 import { assertSubjectOffers, setActivitySubjectAndSkills } from "@/server/data/subjects";
 import {
@@ -128,6 +128,12 @@ type TypedData = { ok: true; data: QMQuestionData } | { ok: false; error: string
 
 function readTypedData(type: QMQuestionType, formData: FormData): TypedData {
   if (isNewType(type)) return parseNewTypeForm(type, formData);
+  if (type === QMQuestionType.MULTIPLE_OPTION) {
+    const why = readExplanation(formData);
+    if (!why.ok) return why;
+    const data = parseQuestionData(type, formData);
+    return { ok: true, data: why.explanation ? { ...data, explanation: why.explanation } : data };
+  }
   return { ok: true, data: parseQuestionData(type, formData) };
 }
 

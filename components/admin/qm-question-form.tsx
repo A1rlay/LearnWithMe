@@ -134,6 +134,12 @@ function MultipleOptionFields({ defaults }: { defaults?: MultipleOptionData }) {
         ))}
         <p className="text-xs text-subtle">Click the circle to mark the correct answer.</p>
       </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="mo_explanation" className={labelClass}>Why is this right? (optional)</label>
+        <textarea id="mo_explanation" name="mo_explanation" defaultValue={defaults?.explanation ?? ""} rows={2} className={inputClass} />
+        <p className="text-xs text-subtle">Learners see this after they answer.</p>
+      </div>
     </fieldset>
   );
 }
