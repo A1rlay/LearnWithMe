@@ -1,0 +1,42 @@
+/* One subject as the way through it: every step with its activities on the line, lit where you have been. */
+.skills { margin-top: 16px; font-size: 16px; color: var(--lwm-muted); }
+.skills p { display: inline; }
+.skills ul { display: inline; color: var(--lwm-fg); }
+
+.filters { display: grid; margin-top: 28px; }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 16px; color: var(--lwm-muted); }
+.filter > span { font-size: 15px; }
+.filter a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline 2px transparent; text-underline-offset: 7px; transition: color var(--dur-fast), text-decoration-color var(--dur-fast); }
+.filter a:hover { color: var(--lwm-fg); text-decoration-color: color-mix(in oklab, var(--lwm-accent-text) 50%, transparent); }
+.filter a[aria-current] { color: var(--lwm-fg); font-weight: 600; text-decoration-color: var(--lwm-accent-text); }
+.filter small { font-size: 14px; font-weight: 400; color: var(--lwm-muted); font-variant-numeric: tabular-nums; }
+
+.done { display: inline-flex; align-items: center; gap: 7px; color: var(--lwm-success); font-weight: 600; }
+
+/* the line. Each activity hangs on it with a lamp that is lit when it is done */
+.line { --dot: 26px; }
+.stop { position: relative; padding-left: calc(var(--dot) + 20px); }
+.stop::before { content: ""; position: absolute; left: calc(var(--dot) / 2 - 1.5px); top: 43px; height: calc(100% - var(--dot)); width: 3px; background: var(--lwm-surface-3); }
+.stop:last-child::before { display: none; }
+.stop[data-done]::before { background: color-mix(in oklab, var(--lwm-series-now) 70%, var(--lwm-canvas)); }
+.dot { position: absolute; z-index: 1; left: 0; top: 17px; display: grid; place-items: center; width: var(--dot); height: var(--dot); border: 2px solid var(--lwm-ring); border-radius: 50%; background: var(--lwm-canvas); color: var(--lwm-canvas); }
+.stop[data-done] .dot { border-color: transparent; background: var(--lwm-success); }
+[data-theme="dark"] .stop[data-done] .dot { box-shadow: 0 0 22px 2px rgb(255 196 107 / 0.35); }
+.hit { position: relative; display: flex; align-items: flex-start; gap: 18px; padding: 15px 0 19px; isolation: isolate; }
+.hit::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 10px; background: var(--lwm-surface); opacity: 0; transition: opacity var(--dur-fast); }
+.hit:hover::before { opacity: 1; }
+.hit:active::before { background: var(--lwm-surface-2); }
+.hit:focus-visible { outline-offset: -2px; border-radius: 10px; }
+.hit h3 { font-size: 20px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.hit > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.hit > svg { flex: none; margin-top: 3px; color: var(--lwm-muted); transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast); }
+.hit:hover > svg { transform: translateX(4px); color: var(--lwm-accent-text); }
+.hit > .done { flex: none; display: inline-flex; margin-top: 2px; font-size: 15px; }
+
+@media (min-width: 1240px) {
+  .skills { margin-top: 20px; font-size: 17px; }
+  .filters { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hit:hover > svg { transform: none; }
+}

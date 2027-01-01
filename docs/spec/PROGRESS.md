@@ -44,7 +44,7 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-031 signed-out home and the list of subjects
 - [x] T-032 sign in and join
 - [ ] T-033 welcome
-- [ ] T-034 subject page
+- [x] T-034 subject page
 - [ ] T-035 buddies
 - [ ] T-036 messages
 - [ ] T-037 public profile
