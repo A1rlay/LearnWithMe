@@ -4,12 +4,13 @@ import { LogoMark } from "@/components/brand/logo";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/session";
-import { needsOnboarding } from "@/server/data/me";
+import { getMyOnlySubject, needsOnboarding } from "@/server/data/me";
 import { getVisibleSubjects } from "@/server/data/subjects";
 
 export default async function HomePage() {
   const [subjects, session] = await Promise.all([getVisibleSubjects(), getSession()]);
   if (session && (await needsOnboarding(session.userId))) redirect("/welcome");
+  const mine = session ? await getMyOnlySubject(session.userId) : null;
   const firstName = session?.name.split(" ")[0];
 
   return (
@@ -38,7 +39,12 @@ export default async function HomePage() {
           drills. Each one trains a specific skill, and your skill chart shows how you grow.
         </p>
         <div className="flex flex-wrap gap-3">
-          <a href="#subjects" className="btn btn-primary px-6 py-3">
+          {mine && (
+            <Link href={`/subjects/${mine.id}`} className="btn btn-primary px-6 py-3">
+              Continue {mine.name}
+            </Link>
+          )}
+          <a href="#subjects" className={`btn ${mine ? "btn-ghost" : "btn-primary"} px-6 py-3`}>
             Browse subjects
           </a>
           {session ? (

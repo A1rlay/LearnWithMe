@@ -19,7 +19,8 @@ import { scoreQMAnswer } from "@/lib/qm-scoring";
 
 import { submitQuizAction } from "./actions";
 
-type Props = { topic: QMTopicDetail; topicId: string };
+type NextQuiz = { id: string; title: string } | null;
+type Props = { topic: QMTopicDetail; topicId: string; next: NextQuiz };
 
 type ScoredAnswer = {
   question: QMQuestionDetail;
@@ -29,7 +30,7 @@ type ScoredAnswer = {
 
 // ─── Main quiz shell ──────────────────────────────────────────────────────────
 
-export function QuizClient({ topic, topicId }: Props) {
+export function QuizClient({ topic, topicId, next }: Props) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<unknown[]>(Array(topic.questions.length).fill(null));
   const [review, setReview] = useState<ScoredAnswer[] | null>(null);
@@ -65,7 +66,14 @@ export function QuizClient({ topic, topicId }: Props) {
     }
   }
 
-  if (review) return <ReviewScreen topic={topic} scored={review} />;
+  function retry() {
+    setAnswers(Array(topic.questions.length).fill(null));
+    setStep(0);
+    setReview(null);
+    window.scrollTo(0, 0);
+  }
+
+  if (review) return <ReviewScreen topic={topic} scored={review} next={next} onRetry={retry} />;
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-12 sm:py-16">
@@ -474,6 +482,11 @@ function ClassifierInput({
   }
   function tapPlacedItem(ii: number, e: React.MouseEvent) {
     e.stopPropagation();
+    // Another item is being placed: a tap on an item already in the category means "put it here too".
+    if (activeItem !== null && activeItem !== ii && placements[activeItem] !== placements[ii]) {
+      tapCategory(placements[ii]!);
+      return;
+    }
     if (activeItem === ii) {
       assign(ii, null); // second tap → return to bank
       setActiveItem(null);
@@ -605,9 +618,13 @@ function ClassifierInput({
 function ReviewScreen({
   topic,
   scored,
+  next,
+  onRetry,
 }: {
   topic: QMTopicDetail;
   scored: ScoredAnswer[];
+  next: NextQuiz;
+  onRetry: () => void;
 }) {
   const correct = scored.filter((s) => s.isCorrect === true).length;
   const pending = scored.filter((s) => s.isCorrect === null).length;
@@ -635,6 +652,11 @@ function ReviewScreen({
             </span>
           )}
         </p>
+        {next && (
+          <Link href={`/question-maker/${next.id}`} className="btn btn-primary mt-4">
+            Next: {next.title}
+          </Link>
+        )}
       </div>
 
       {/* Per-question review */}
@@ -651,12 +673,14 @@ function ReviewScreen({
 
       {/* Actions */}
       <div className="flex flex-wrap gap-3">
-        <Link
-          href={`/question-maker/${topic.id}`}
-          className="btn btn-primary"
-        >
+        {next && (
+          <Link href={`/question-maker/${next.id}`} className="btn btn-primary">
+            Next: {next.title}
+          </Link>
+        )}
+        <button type="button" onClick={onRetry} className={`btn ${next ? "btn-ghost" : "btn-primary"}`}>
           Try again
-        </Link>
+        </button>
         <Link
           href={`/subjects/${topic.subjectId}`}
           className="flex items-center gap-1.5 rounded-full border border-line-strong px-6 py-3 text-sm font-semibold text-muted transition-colors hover:border-fg hover:text-fg"

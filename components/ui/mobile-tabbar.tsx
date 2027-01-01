@@ -14,7 +14,7 @@ export function MobileTabbar({ unread, requests, isStaff, username }: { unread: 
     { href: "/", label: "Learn", match: (p) => p === "/" || p.startsWith("/subjects") || p.startsWith("/topics") || p.startsWith("/question-maker") || p.startsWith("/spell-right"), d: "M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12" },
     { href: "/buddies", label: "Buddies", match: (p) => p.startsWith("/buddies"), d: "M17 20a5 5 0 0 0-10 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20a4 4 0 0 0-3-3.9M2 20a4 4 0 0 1 3-3.9", badge: requests },
     { href: "/messages", label: "Messages", match: (p) => p.startsWith("/messages"), d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z", badge: unread },
-    { href: `/u/${username}`, label: "Profile", profile: true, match: (p) => p.startsWith("/u/") || p.startsWith("/me"), d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" },
+    { href: `/u/${username}`, label: "Profile", profile: true, match: (p) => p.startsWith("/u/") || p === "/me", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" },
     ...(isStaff ? [{ href: "/admin", label: "Studio", match: (p: string) => p.startsWith("/admin"), d: "M4 5h16v4H4zM4 13h7v6H4zM15 13h5v6h-5z" }] : []),
   ];
   return (
