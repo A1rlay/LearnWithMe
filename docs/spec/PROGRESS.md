@@ -32,5 +32,5 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-019 quiz screen with a verdict after every answer (after T-012, T-014, T-017, T-018, wave 3)
 - [x] T-020 results, practice round, self-rated cards (after T-019, wave 4)
 - [x] T-021 home: six small faults seen on the real page (after T-016)
-- [ ] T-022 quiz: four small faults seen on the real page (after T-019, T-020)
+- [x] T-022 quiz: four small faults seen on the real page (after T-019, T-020)
 - [ ] T-023 results page margins, plain right answer, one page edge (after T-020 to T-022)

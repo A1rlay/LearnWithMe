@@ -150,7 +150,10 @@ export function QuizScreen(p: {
               type="button"
               className={c.tool}
               aria-expanded={hintOpen}
-              onClick={() => setHintOpen((open) => !open)}
+              onClick={() => {
+                setPick(false);
+                setHintOpen((open) => !open);
+              }}
             >
               Hint
             </button>

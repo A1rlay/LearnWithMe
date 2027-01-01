@@ -6,7 +6,6 @@ import type { Mark } from "@/lib/quiz-round";
 import { shuffledOrder } from "@/lib/qm-text";
 
 import c from "./quiz.module.css";
-import { Cross, Tick } from "./marks";
 
 function placedOf(value: unknown, length: number): number[] {
   const list: unknown[] = Array.isArray(value) ? value : [];
@@ -83,21 +82,11 @@ export function WordOrder({
             {words[i]}
           </button>
         ))}
-        {verdict === "right" && (
-          <>
-            <Tick />
-            <span className="sr-only">Right</span>
-          </>
-        )}
-        {verdict === "miss" && (
-          <>
-            <Cross />
-            <span className="sr-only">Wrong</span>
-          </>
-        )}
+        {verdict === "right" && <span className="sr-only">Right</span>}
+        {verdict === "miss" && <span className="sr-only">Wrong</span>}
       </div>
-      {placed.length > 0 && (
-        <button type="button" className={c.tool} aria-disabled={marked || undefined} onClick={clear}>
+      {!marked && placed.length > 0 && (
+        <button type="button" className={c.tool} onClick={clear}>
           Clear
         </button>
       )}

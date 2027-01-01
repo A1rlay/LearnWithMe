@@ -5,7 +5,6 @@ import { scrambleWord } from "@/lib/qm-text";
 import { RichText } from "@/components/qm/rich-text";
 
 import c from "./quiz.module.css";
-import { Cross, Tick } from "./marks";
 
 type Typed = {
   value: unknown;
@@ -45,13 +44,11 @@ function Single({ className, value, mark, onChange, onEnter }: Typed & { classNa
       />
       {verdict === "right" && (
         <>
-          <Tick />
           <span className="sr-only">Right</span>
         </>
       )}
       {verdict === "miss" && (
         <>
-          <Cross />
           <span className="sr-only">Wrong</span>
         </>
       )}
