@@ -39,7 +39,7 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-026 Studio: "To review" page and nav item
 - [x] T-027 spelling: not-saved message and "Save again"
 - [x] T-028 video checkpoint: failure messages
-- [ ] T-029 inbox item leaves at once; video offline message
+- [x] T-029 inbox item leaves at once; video offline message
 - [ ] T-030 shared pieces for the learner screens (before T-031 to T-038)
 - [ ] T-031 signed-out home and the list of subjects
 - [ ] T-032 sign in and join

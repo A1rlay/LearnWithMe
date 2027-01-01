@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { RichText } from "@/components/qm/rich-text";
@@ -15,6 +16,7 @@ type Save = (answerId: string, isCorrect: boolean) => Promise<GradeResult>;
 
 export function ReviewList(p: { items: ReviewItem[]; total: number }): React.JSX.Element {
   const { items, total } = p;
+  const router = useRouter();
   const [status, setStatus] = useState("");
   const statusRef = useRef<HTMLParagraphElement>(null);
   const focusAfterSave = useRef<{ savedId: string; nextId: string | null } | null>(null);
@@ -34,8 +36,11 @@ export function ReviewList(p: { items: ReviewItem[]; total: number }): React.JSX
     focusAfterSave.current = { savedId: answerId, nextId: next?.answerId ?? null };
     try {
       const result = await gradeAnswerAction(answerId, isCorrect);
-      if (result === "saved") setStatus("Saved.");
-      else focusAfterSave.current = null;
+      if (result === "saved") {
+        setStatus("Saved.");
+        // The action's own refresh can stay unshown until the next event.
+        router.refresh();
+      } else focusAfterSave.current = null;
       return result;
     } catch (error) {
       focusAfterSave.current = null;

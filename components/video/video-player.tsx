@@ -111,6 +111,7 @@ export function VideoPlayer({ video, onComplete }: { video: VideoLesson; onCompl
   const trpc = useTRPC();
   const submitMutation = useMutation({
     ...trpc.video.submitAnswer.mutationOptions(),
+    networkMode: "always",
   });
 
   function setPhase(phase: PlayerPhase) {
