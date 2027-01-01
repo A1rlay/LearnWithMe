@@ -168,7 +168,7 @@ export async function recordQMRun(
   const seen = new Set<string>();
   const rows = answers.flatMap((a) => {
     const q = a && typeof a.questionId === "string" ? byId.get(a.questionId) : undefined;
-    if (!q || seen.has(q.id)) return [];
+    if (!q || a.answer === null || a.answer === undefined || seen.has(q.id)) return [];
     seen.add(q.id);
     const json = JSON.stringify(a.answer ?? null);
     if (json.length > 4000) return [];

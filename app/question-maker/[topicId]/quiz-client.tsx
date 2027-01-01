@@ -35,11 +35,13 @@ export function QuizClient({ topic, topicId, next }: Props) {
   const [answers, setAnswers] = useState<unknown[]>(Array(topic.questions.length).fill(null));
   const [review, setReview] = useState<ScoredAnswer[] | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const current = topic.questions[step];
   const isLast = step === topic.questions.length - 1;
 
   function saveAnswer(v: unknown) {
+    setSubmitError(null);
     setAnswers((prev) => {
       const next = [...prev];
       next[step] = v;
@@ -48,6 +50,7 @@ export function QuizClient({ topic, topicId, next }: Props) {
   }
 
   async function handleSubmit() {
+    setSubmitError(null);
     setSubmitting(true);
     const scored: ScoredAnswer[] = topic.questions.map((q, i) => ({
       question: q,
@@ -55,12 +58,18 @@ export function QuizClient({ topic, topicId, next }: Props) {
       isCorrect: scoreAnswer(q, answers[i]),
     }));
     try {
-      await submitQuizAction(
+      const result = await submitQuizAction(
         topicId,
         // Only raw answers are sent; the server grades them.
         scored.map((s) => ({ questionId: s.question.id, answer: s.studentAnswer })),
       );
-      setReview(scored);
+      if (result.ok) {
+        setReview(scored);
+      } else {
+        setSubmitError(result.message);
+      }
+    } catch {
+      setSubmitError("Could not send your answers. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -120,6 +129,12 @@ export function QuizClient({ topic, topicId, next }: Props) {
         onChange={saveAnswer}
       />
       </div>
+
+      {submitError && (
+        <p role="alert" className="text-sm text-danger">
+          {submitError}
+        </p>
+      )}
 
       {/* Nav */}
       <div className="flex items-center justify-between gap-4 pt-2">
