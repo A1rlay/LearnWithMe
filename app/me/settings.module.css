@@ -1,0 +1,40 @@
+/* Me: a plain page of settings. One question after the other, no boxes in boxes. */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.top > div { flex: 1 1 240px; min-width: 0; }
+.top p { margin-top: 6px; color: var(--lwm-muted); overflow-wrap: anywhere; }
+.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.role { margin-left: 10px; vertical-align: middle; letter-spacing: 0; }
+
+.form { display: grid; gap: 28px; max-width: 640px; }
+.form fieldset { min-width: 0; scroll-margin-top: 88px; }
+.pair { display: grid; gap: 28px 20px; }
+.label { display: grid; gap: 7px; align-content: start; }
+.label > span:first-child, .legend { font-weight: 600; }
+.legend { margin-bottom: 10px; }
+.legend + div { display: flex; flex-wrap: wrap; gap: 8px; }
+.help { display: block; font-size: 15px; line-height: 1.45; color: var(--lwm-muted); text-wrap: pretty; }
+fieldset > .help { margin-top: 10px; }
+.seen { display: grid; grid-template-columns: 24px 1fr; gap: 2px 14px; padding: 18px 0 20px; border-block: 1px solid var(--lwm-line); cursor: pointer; }
+.seen input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--lwm-accent); }
+.seen b { font-size: 20px; line-height: 1.3; font-weight: 600; }
+.seen .help { grid-column: 2; }
+.more > summary { width: fit-content; min-height: 44px; padding-top: 10px; cursor: pointer; font-weight: 600; }
+.more > summary span { font-weight: 400; color: var(--lwm-muted); }
+.more > label { margin-top: 8px; }
+.save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.save button { min-height: 52px; }
+.save [role="status"] { font-weight: 600; color: var(--lwm-success); }
+.save [role="status"][data-bad] { color: var(--lwm-danger); }
+
+.hello { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 40px; padding: 18px 22px; border-radius: var(--radius-btn); background: var(--lwm-surface); }
+.hello p { flex: 1 1 320px; max-width: 62ch; }
+.blocked { max-width: 640px; margin-top: 36px; }
+.blocked h3 { font-weight: 600; }
+.blocked li { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--lwm-line); overflow-wrap: anywhere; }
+.subject + .subject { margin-top: 48px; }
+.subject header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
+.subject h3 { font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -0.015em; }
+
+@media (min-width: 700px) {
+  .pair { grid-template-columns: 1fr 1fr; }
+}

@@ -3,22 +3,25 @@
 import { useActionState } from "react";
 
 import { changePasswordAction, type FormState } from "./actions";
+import e from "./settings.module.css";
 
 export function PasswordForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(changePasswordAction, {});
   return (
-    <form action={action} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted">Current password</span>
-        <input name="current" type="password" required autoComplete="current-password" className="field py-2" />
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted">New password</span>
-        <input name="next" type="password" required minLength={8} autoComplete="new-password" className="field py-2" />
-      </label>
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="btn btn-ghost px-4 py-2">Change password</button>
-        <span role="status" className={`text-xs ${state.error ? "text-danger" : "text-success"}`}>{state.error ?? state.ok}</span>
+    <form action={action} className={e.form}>
+      <div className={e.pair}>
+        <label className={e.label}>
+          <span>Current password</span>
+          <input name="current" type="password" required autoComplete="current-password" className="field" />
+        </label>
+        <label className={e.label}>
+          <span>New password</span>
+          <input name="next" type="password" required minLength={8} autoComplete="new-password" className="field" />
+        </label>
+      </div>
+      <div className={e.save}>
+        <button type="submit" disabled={pending} className="btn btn-ghost">Change password</button>
+        <span role="status" data-bad={state.error ? "" : undefined}>{state.error ?? state.ok}</span>
       </div>
     </form>
   );

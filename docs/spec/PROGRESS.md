@@ -48,5 +48,5 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-035 buddies
 - [x] T-036 messages
 - [x] T-037 public profile
-- [ ] T-038 settings
+- [x] T-038 settings
 - [x] T-039 a reviewed answer leaves the list by itself
