@@ -1,4 +1,5 @@
 import { RichText } from "@/components/qm/rich-text";
+import { scoreQMAnswer } from "@/lib/qm-scoring";
 import type { QMQuestionData } from "@/server/data/question-maker";
 
 export function AnswerDisplay({
@@ -127,7 +128,7 @@ export function AnswerDisplay({
 
   if ("sentence" in questionData) {
     const answer = typeof studentAnswer === "string" ? studentAnswer : "";
-    const correct = answer.trim().toLowerCase() === questionData.answer.trim().toLowerCase();
+    const correct = scoreQMAnswer({ type: "FILL_BLANK", data: questionData }, studentAnswer) === true;
     return (
       <div className="flex flex-col gap-2">
         <p className="text-sm text-muted">{questionData.sentence}</p>
@@ -171,14 +172,16 @@ export function AnswerDisplay({
   }
 
   if ("words" in questionData) {
-    const studentOrder = Array.isArray(studentAnswer) ? (studentAnswer as number[]) : [];
+    const n = questionData.words.length;
+    const picks: unknown[] = Array.isArray(studentAnswer) ? studentAnswer : [];
+    const studentOrder = picks.length <= n && picks.every((v): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < n) ? picks : [];
     const correctOrder = questionData.words.map((_, i) => i);
-    const isCorrect = JSON.stringify(studentOrder) === JSON.stringify(correctOrder);
+    const isCorrect = scoreQMAnswer({ type: "SENTENCE_ORDER", data: questionData }, studentAnswer) === true;
     return (
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           {studentOrder.map((wi, pos) => {
-            const wordCorrect = wi === correctOrder[pos];
+            const wordCorrect = questionData.words[wi] === questionData.words[pos];
             return (
               <span
                 key={pos}
@@ -204,7 +207,7 @@ export function AnswerDisplay({
 
   if ("word" in questionData) {
     const answer = typeof studentAnswer === "string" ? studentAnswer : "";
-    const correct = answer.trim().toLowerCase() === questionData.word.trim().toLowerCase();
+    const correct = scoreQMAnswer({ type: "WORD_SCRAMBLE", data: questionData }, studentAnswer) === true;
     return (
       <div className="flex gap-3">
         <div className={`flex-1 rounded-xl border px-4 py-3 text-sm ${correct ? "border-success/40 bg-success/8 text-success" : "border-danger/30 bg-danger/10 text-danger"}`}>

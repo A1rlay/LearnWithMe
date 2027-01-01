@@ -70,7 +70,10 @@ export default async function QMSessionReviewPage({ params }: Props) {
                 {answer.isCorrect === false && (
                   <span className="shrink-0 rounded-full bg-danger/20 px-3 py-1.5 text-xs font-bold text-danger">Incorrect</span>
                 )}
-                {answer.isCorrect === null && (
+                {answer.isCorrect === null && answer.question.type === "FLASHCARD" && (
+                  <span className="shrink-0 rounded-full bg-surface-3 px-3 py-1.5 text-xs font-bold text-muted">Self-rated</span>
+                )}
+                {answer.isCorrect === null && answer.question.type !== "FLASHCARD" && (
                   <span className="shrink-0 rounded-full bg-warning/20 px-3 py-1.5 text-xs font-bold text-warning">Pending review</span>
                 )}
               </div>

@@ -3,18 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DeleteButton } from "@/components/admin/delete-button";
+import { QM_TYPE_LABEL } from "@/lib/qm-labels";
 import { adminGetQMTopic } from "@/server/data/question-maker";
 import { deleteQMQuestionAction } from "../../actions";
 import { requireEditorPage } from "@/lib/auth";
 
 type Props = { params: Promise<{ topicId: string }> };
-
-const typeLabel: Record<string, string> = {
-  MULTIPLE_OPTION: "Multiple option",
-  OPEN_ANSWER: "Open answer",
-  MATCHER: "Matcher",
-  CLASSIFIER: "Classifier",
-};
 
 export default async function QMQuestionsPage({ params }: Props) {
   const { topicId } = await params;
@@ -46,7 +40,7 @@ export default async function QMQuestionsPage({ params }: Props) {
             <div key={q.id} className="flex items-start justify-between gap-4 card px-6 py-5">
               <div>
                 <p className="eyebrow">
-                  {q.order}. {typeLabel[q.type] ?? q.type}
+                  {q.order}. {QM_TYPE_LABEL[q.type]}
                 </p>
                 <p className="mt-1 whitespace-pre-wrap font-semibold text-fg"><RichText text={q.prompt} /></p>
               </div>

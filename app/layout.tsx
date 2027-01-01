@@ -1,7 +1,7 @@
 import { getTheme } from "@/lib/theme";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Commissioner, Geist_Mono } from "next/font/google";
 
 import { Providers } from "@/app/providers";
 import { FooterLinks } from "@/components/legal/legal-page";
@@ -9,14 +9,8 @@ import { NavProgress } from "@/components/ui/nav-progress";
 import { SiteHeader } from "@/components/ui/site-header";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-});
+const commissioner = Commissioner({ variable: "--font-commissioner", subsets: ["latin"], axes: ["FLAR"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
   title: { default: "Learn With Me", template: "%s · Learn With Me" },
@@ -30,7 +24,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme={await getTheme()} className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
+    <html lang="en" data-theme={await getTheme()} className={`${commissioner.variable} ${geistMono.variable}`}>
       <body className="min-h-screen antialiased">
         <a
           href="#main"

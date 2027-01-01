@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
 import type {
   ClassifierData,
@@ -10,13 +10,18 @@ import type {
   QMQuestionType,
 } from "@/server/data/question-maker";
 
+import { NewTypeFields } from "@/components/admin/qm-new-type-fields";
+import { Spinner } from "@/components/ui/spinner";
+import { PROMPT_EXAMPLE, QM_TYPE_LABEL, QM_TYPES } from "@/lib/qm-labels";
+import { isNewType } from "@/lib/qm-schemas";
+
 const inputClass =
   "field";
 
 const labelClass = "text-sm font-medium text-fg";
 
 type Props = {
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<{ error: string } | undefined>;
   defaults?: {
     type: QMQuestionType;
     prompt: string;
@@ -28,6 +33,20 @@ type Props = {
 
 export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
   const [type, setType] = useState<QMQuestionType>(defaults?.type ?? "MULTIPLE_OPTION");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  // Submit through the action without a native form action, so a returned error
+  // keeps the typed fields (a native action would reset the form).
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    startTransition(async () => {
+      setError(null);
+      const result = await action(new FormData(form));
+      setError(result?.error ?? null);
+    });
+  }
 
   const moData = defaults?.type === "MULTIPLE_OPTION" ? (defaults.data as MultipleOptionData) : null;
   const oaData = defaults?.type === "OPEN_ANSWER" ? (defaults.data as { referenceAnswer: string }) : null;
@@ -35,34 +54,45 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
   const classifierData = defaults?.type === "CLASSIFIER" ? (defaults.data as ClassifierData) : null;
 
   return (
-    <form action={action} className="flex flex-col gap-6 card p-8">
+    <form onSubmit={onSubmit} className="flex flex-col gap-6 card p-5 sm:p-8">
       <input type="hidden" name="type" value={type} />
 
       {/* Type selector */}
       <div className="flex flex-col gap-2">
-        <span className={labelClass}>Question type <span className="text-accent-text">*</span></span>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(["MULTIPLE_OPTION", "OPEN_ANSWER", "MATCHER", "CLASSIFIER"] as QMQuestionType[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setType(t)}
-              className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors ${
-                type === t
-                  ? "border-accent-text bg-accent text-fg"
-                  : "border-line-strong text-muted hover:border-fg hover:text-fg"
-              }`}
-            >
-              {t === "MULTIPLE_OPTION" ? "Multiple option" : t === "OPEN_ANSWER" ? "Open answer" : t === "MATCHER" ? "Matcher" : "Classifier"}
-            </button>
-          ))}
-        </div>
+        <span id="type-label" className={labelClass}>Question type <span className="text-accent-text">*</span></span>
+        {defaults ? (
+          <>
+            <p className="text-base font-semibold text-fg">{QM_TYPE_LABEL[type]}</p>
+            <p className="text-sm text-muted">To change the type, delete this question and add a new one.</p>
+          </>
+        ) : (
+          <div role="group" aria-labelledby="type-label" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {QM_TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={type === t}
+                onClick={() => {
+                  setType(t);
+                  setError(null);
+                }}
+                className={`press rounded-xl border px-3 py-3 text-sm font-semibold ${
+                  type === t
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line-strong text-muted hover:border-fg hover:text-fg"
+                }`}
+              >
+                {QM_TYPE_LABEL[t]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Prompt */}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="prompt" className={labelClass}>Prompt <span className="text-accent-text">*</span></label>
-        <textarea id="prompt" name="prompt" rows={4} defaultValue={defaults?.prompt} required className={inputClass} />
+        <textarea id="prompt" name="prompt" rows={4} defaultValue={defaults?.prompt} required className={inputClass} placeholder={PROMPT_EXAMPLE[type]} />
         <p className="text-xs text-subtle">For code, put ``` on its own line before and after it.</p>
       </div>
       <label className="flex flex-col gap-1.5">
@@ -75,10 +105,12 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
       {type === "OPEN_ANSWER" && <OpenAnswerFields defaults={oaData ?? undefined} />}
       {type === "MATCHER" && <MatcherFields defaults={matcherData ?? undefined} />}
       {type === "CLASSIFIER" && <ClassifierFields defaults={classifierData ?? undefined} />}
+      {isNewType(type) && <NewTypeFields key={type} type={type} data={defaults?.data ?? null} />}
 
-      <div className="pt-2">
-        <button type="submit" className="btn btn-primary">
-          {submitLabel}
+      <div className="flex flex-col gap-3 pt-2">
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary">
+          {pending ? <><Spinner /> Saving…</> : submitLabel}
         </button>
       </div>
     </form>
@@ -101,7 +133,7 @@ function MultipleOptionFields({ defaults }: { defaults?: MultipleOptionData }) {
         <span className="text-xs text-subtle">Number of options:</span>
         {[2, 3, 4, 5, 6].map((n) => (
           <button key={n} type="button" onClick={() => setOptionCount(n)}
-            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${optionCount === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}>
+            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${optionCount === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}>
             {n}
           </button>
         ))}
@@ -118,6 +150,12 @@ function MultipleOptionFields({ defaults }: { defaults?: MultipleOptionData }) {
           </div>
         ))}
         <p className="text-xs text-subtle">Click the circle to mark the correct answer.</p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="mo_explanation" className={labelClass}>Why is this right? (optional)</label>
+        <textarea id="mo_explanation" name="mo_explanation" defaultValue={defaults?.explanation ?? ""} rows={2} className={inputClass} />
+        <p className="text-xs text-subtle">Learners see this after they answer.</p>
       </div>
     </fieldset>
   );
@@ -255,7 +293,7 @@ function MatcherFields({ defaults }: { defaults?: MatcherData }) {
         <span className="text-xs text-subtle">Number of pairs:</span>
         {[2, 3, 4, 5, 6, 7, 8].map((n) => (
           <button key={n} type="button" onClick={() => changeCount(n)}
-            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${count === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}>
+            className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${count === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}>
             {n}
           </button>
         ))}
@@ -390,7 +428,7 @@ function ClassifierFields({ defaults }: { defaults?: ClassifierData }) {
           <span className="text-xs text-subtle">Number:</span>
           {[2, 3, 4].map((n) => (
             <button key={n} type="button" onClick={() => setCatCount(n)}
-              className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${catCount === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}>
+              className={`h-8 w-8 rounded-full text-xs font-bold transition-colors ${catCount === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}>
               {n}
             </button>
           ))}

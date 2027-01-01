@@ -1,23 +1,15 @@
 "use client";
 
 import { RichText } from "@/components/qm/rich-text";
+import { QM_TYPE_LABEL } from "@/lib/qm-labels";
+import { readData } from "@/lib/qm-schemas";
+import { scrambleWord, shuffledOrder } from "@/lib/qm-text";
 import Link from "next/link";
 import { useState } from "react";
 
 import type { QMTopicDetail } from "@/server/data/question-maker";
 
-/** Shuffles a word's letters the same way on every render (seeded by the word), so it doesn't jump around. */
-function scramble(word: string): string {
-  let h = 0;
-  for (const c of word) h = (h * 31 + c.charCodeAt(0)) | 0;
-  const a = word.split("");
-  for (let i = a.length - 1; i > 0; i--) {
-    h = (h * 1103515245 + 12345) | 0;
-    const j = Math.abs(h) % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a.join("");
-}
+import { GameAnswer } from "./game-answer";
 
 type Team = { name: string; score: number };
 type Phase = "setup" | "board" | "question";
@@ -120,7 +112,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
                     key={n}
                     type="button"
                     onClick={() => setTeamCount(n)}
-                    className={`h-10 w-10 rounded-full text-sm font-bold transition-colors ${teamCount === n ? "bg-accent text-fg" : "border border-line-strong text-muted hover:border-fg"}`}
+                    className={`h-10 w-10 rounded-full text-sm font-bold transition-colors ${teamCount === n ? "bg-accent text-on-accent" : "border border-line-strong text-muted hover:border-fg"}`}
                   >
                     {n}
                   </button>
@@ -237,8 +229,16 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
   // Question screen
   if (phase === "question" && currentQuestion) {
     const data = currentQuestion.data as Record<string, unknown>;
+    const order =
+      currentQuestion.type === "SENTENCE_ORDER"
+        ? readData("SENTENCE_ORDER", currentQuestion.data)
+        : null;
+    const rights =
+      "pairs" in currentQuestion.data
+        ? currentQuestion.data.pairs.map((pair) => pair.right)
+        : [];
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-6 py-12">
+      <main className="flex min-h-screen flex-col items-center justify-start gap-8 px-6 pb-12 pt-12 sm:pt-24">
         {/* Points badge */}
         <div className="animate-pop rounded-full border border-accent-text px-6 py-2 text-sm font-bold text-accent-text">
           {cellPoints} points
@@ -247,7 +247,7 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
         {/* Question */}
         <div className="animate-enter w-full max-w-2xl text-center">
           <p className="eyebrow mb-3">
-            {currentQuestion.type.replace(/_/g, " ")}
+            {QM_TYPE_LABEL[currentQuestion.type]}
           </p>
           <h2 className="whitespace-pre-wrap text-3xl font-extrabold text-fg leading-snug">
             <RichText text={currentQuestion.prompt} />
@@ -271,14 +271,71 @@ export function GameClient({ topic }: { topic: QMTopicDetail }) {
             <p className="mt-4 text-xl text-muted">{data.statement as string}</p>
           )}
           {"word" in data && (
-            <p className="mt-4 text-3xl font-extrabold tracking-[0.3em] text-subtle">
-              {scramble(data.word as string)}
+            <p className="mt-4 break-all text-3xl font-semibold tracking-widest text-fg">
+              {scrambleWord(data.word as string)}
             </p>
           )}
           {"front" in data && (
-            <p className="mt-4 text-2xl font-bold text-muted">{data.front as string}</p>
+            <p className="mt-4 whitespace-pre-wrap break-words text-2xl font-semibold text-fg">
+              {data.front as string}
+            </p>
+          )}
+          {order !== null && "words" in order && (
+            <ul className="mt-6 flex flex-wrap justify-center gap-2">
+              {shuffledOrder(order.words, currentQuestion.id).map((i) => (
+                <li
+                  key={i}
+                  className="rounded-xl bg-surface-2 px-4 py-2 text-xl text-fg"
+                >
+                  {order.words[i]}
+                </li>
+              ))}
+            </ul>
+          )}
+          {"pairs" in currentQuestion.data && (
+            <div className="mt-6 grid grid-cols-2 gap-3 text-left">
+              <ul className="flex flex-col gap-3">
+                {currentQuestion.data.pairs.map((pair, i) => (
+                  <li
+                    key={i}
+                    className="break-words rounded-xl bg-surface-2 px-4 py-3 text-xl text-fg"
+                  >
+                    {pair.left}
+                  </li>
+                ))}
+              </ul>
+              <ul className="flex flex-col gap-3">
+                {shuffledOrder(rights, currentQuestion.id).map((i) => (
+                  <li
+                    key={i}
+                    className="break-words rounded-xl bg-surface-2 px-4 py-3 text-xl text-fg"
+                  >
+                    {rights[i]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {"categories" in currentQuestion.data && (
+            <>
+              <p className="mt-4 break-words text-2xl font-semibold text-fg">
+                {currentQuestion.data.categories.join(" · ")}
+              </p>
+              <ul className="mt-6 flex flex-wrap justify-center gap-2">
+                {currentQuestion.data.items.map((item, i) => (
+                  <li
+                    key={i}
+                    className="rounded-xl bg-surface-2 px-4 py-2 text-xl text-fg"
+                  >
+                    {item.text}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
+
+        <GameAnswer key={activeCell} question={currentQuestion} />
 
         {/* Award points to team (shown if not yet awarded) */}
         {awardingTeam === null ? (

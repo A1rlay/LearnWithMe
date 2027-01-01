@@ -1,130 +1,49 @@
-import Link from "next/link";
-
-import { LogoMark } from "@/components/brand/logo";
+import { LearnerHome } from "@/components/home/learner-home";
+import { VisitorTop } from "@/components/home/visitor-top";
+import v from "@/components/home/visitor.module.css";
+import { SubjectsGrid } from "@/components/subjects/subjects-grid";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/session";
-import { getMyOnlySubject, needsOnboarding } from "@/server/data/me";
+import { needsOnboarding } from "@/server/data/me";
+import { getToday } from "@/server/data/today";
 import { getVisibleSubjects } from "@/server/data/subjects";
 
 export default async function HomePage() {
-  const [subjects, session] = await Promise.all([getVisibleSubjects(), getSession()]);
+  const session = await getSession();
   if (session && (await needsOnboarding(session.userId))) redirect("/welcome");
-  const mine = session ? await getMyOnlySubject(session.userId) : null;
-  const firstName = session?.name.split(" ")[0];
+  if (session) return <LearnerHome today={await getToday(session.userId)} name={session.name} />;
+  const subjects = await getVisibleSubjects();
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 pb-24 pt-14 sm:px-6 sm:pt-20">
-      {/* Hero */}
-      <section className="flex flex-col items-start gap-6">
-        <span className="chip border-accent-text/25 text-accent-text">
-          <LogoMark size={14} /> Learn from people, not just content
-        </span>
-        <h1 className="max-w-3xl font-display text-5xl leading-[1.02] tracking-tight text-fg sm:text-7xl">
-          {firstName ? (
-            <>
-              Welcome back, <span className="italic text-accent-text">{firstName}</span>.
-              <br />
-              What are we learning today?
-            </>
-          ) : (
-            <>
-              Learn <span className="italic text-accent-text">with</span> people who love
-              teaching what they know.
-            </>
-          )}
-        </h1>
-        <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-          Every subject is taught by an expert. Practise with short videos, quizzes and speaking
-          drills. Each one trains a specific skill, and your skill chart shows how you grow.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {mine && (
-            <Link href={`/subjects/${mine.id}`} className="btn btn-primary px-6 py-3">
-              Continue {mine.name}
-            </Link>
-          )}
-          <a href="#subjects" className={`btn ${mine ? "btn-ghost" : "btn-primary"} px-6 py-3`}>
-            Browse subjects
-          </a>
-          {session ? (
-            <Link href="/me" className="btn btn-ghost px-6 py-3">
-              See my skills
-            </Link>
-          ) : (
-            <Link href="/signup" className="btn btn-ghost px-6 py-3">
-              Join free with just a username
-            </Link>
-          )}
-        </div>
-      </section>
+    <main>
+      <VisitorTop />
 
-      {/* Subjects — the front door */}
-      <section id="subjects" aria-labelledby="subjects-h" className="flex scroll-mt-24 flex-col gap-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Subjects</p>
-            <h2 id="subjects-h" className="mt-2 font-display text-4xl text-fg">Pick something to learn</h2>
-          </div>
-          <p className="hidden text-sm text-subtle sm:block">
-            {subjects.length} subject{subjects.length === 1 ? "" : "s"} with an expert
-          </p>
-        </div>
-
-        {subjects.length === 0 ? (
-          <div className="card flex flex-col items-center gap-2 p-12 text-center">
-            <p className="font-display text-2xl text-fg">No subjects open yet</p>
-            <p className="max-w-sm text-sm text-muted">
-              Subjects appear here as soon as an expert joins to teach them. Check back soon.
+      <section id="subjects" aria-labelledby="subjects-h" className={v.subjects}>
+        <div>
+          <h2 id="subjects-h">Pick something to learn</h2>
+          {subjects.length > 0 && (
+            <p className={v.note}>
+              {subjects.length} subject{subjects.length === 1 ? "" : "s"} with an expert
             </p>
-          </div>
-        ) : (
-          <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {subjects.map((s) => {
-              const activities = s.videoTopicCount + s.quizCount + s.spellingSetCount;
-              return (
-                <li key={s.id}>
-                  <Link
-                    href={`/subjects/${s.id}`}
-                    className="card card-interactive group relative flex h-full flex-col gap-5 overflow-hidden p-6"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-3xl text-fg">{s.name}</h3>
-                      <span className="chip font-mono">{activities} {activities === 1 ? "activity" : "activities"}</span>
-                    </div>
-                    {s.description && <p className="text-sm leading-relaxed text-muted">{s.description}</p>}
-                    {s.skills.length > 0 && (
-                      <ul className="flex flex-wrap gap-1.5" aria-label="Skills you'll train">
-                        {s.skills.map((k) => (
-                          <li key={k} className="chip">{k}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <span className="mt-auto flex items-center gap-1.5 text-sm font-medium text-accent-text">
-                      Start learning
-                      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+          )}
+        </div>
+        <SubjectsGrid subjects={subjects} headingLevel="h3" />
       </section>
 
-      {/* How it works — the pedagogy, in plain words */}
-      <section aria-labelledby="how-h" className="flex flex-col gap-6">
-        <h2 id="how-h" className="eyebrow">How it works</h2>
-        <ol className="stagger grid gap-4 sm:grid-cols-3">
+      <section aria-labelledby="how-h" className={v.how}>
+        <div>
+          <h2 id="how-h">How it works</h2>
+        </div>
+        <ol>
           {[
             ["Pick a subject", "Each one is taught by an expert who builds its activities."],
             ["Practise a skill", "Every activity says which skills it trains, so you know why you're doing it."],
-            ["Find study buddies", "Learn alongside people studying the same things, and watch your skill chart grow."],
-          ].map(([title, body], i) => (
-            <li key={title} className="card flex flex-col gap-2 p-5">
-              <span className="font-mono text-xs text-subtle">0{i + 1}</span>
-              <p className="font-semibold text-fg">{title}</p>
-              <p className="text-sm text-muted">{body}</p>
+            ["Find study buddies", "Learn alongside people studying the same things, and watch your skills grow."],
+          ].map(([title, body]) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{body}</p>
             </li>
           ))}
         </ol>

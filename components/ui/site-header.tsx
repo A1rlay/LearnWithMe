@@ -3,6 +3,7 @@ import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
 import { Wordmark } from "@/components/brand/logo";
 import { Avatar } from "@/components/people/avatar";
+import { HeaderLinks } from "@/components/ui/header-links";
 import { MobileTabbar } from "@/components/ui/mobile-tabbar";
 import { ProfileMenu } from "@/components/ui/profile-menu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -23,43 +24,29 @@ export async function SiteHeader() {
   return (
     <>
     {session && (
-      <MobileTabbar unread={unread} requests={requests} isStaff={isStaff} username={session.username} />
+      <MobileTabbar unread={unread} requests={requests} isStaff={isStaff} />
     )}
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="site-header sticky top-0 z-40 border-b border-line bg-canvas">
+      <div className="flex h-16 items-center justify-between gap-4 px-edge">
         <Link href="/" aria-label="Learn With Me home" className="shrink-0">
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-0.5 sm:gap-1">
+        <HeaderLinks signedIn={Boolean(session)} unread={unread} requests={requests} isStaff={isStaff} />
+
+        <div className="flex items-center gap-1">
           <ThemeToggle initial={await getTheme()} />
-          <Link href="/#subjects" className={`${link} hidden md:inline-flex`}>Subjects</Link>
           {session ? (
             <>
-              <Link
-                href="/buddies"
-                className={`${link} hidden sm:inline-flex`}
-                aria-label={requests ? `Buddies, ${requests} new ${requests === 1 ? "request" : "requests"}` : "Buddies"}
+              <ProfileMenu
+                username={session.username}
+                label={`${session.name}, your profile`}
+                placement="below"
+                linkClassName="flex rounded-full transition-opacity hover:opacity-85"
               >
-                Buddies
-                {requests > 0 && <Badge n={requests} />}
-              </Link>
-              <Link href="/messages" className={`${link} relative hidden sm:inline-flex`} aria-label={unread ? `Messages, ${unread} unread` : "Messages"}>
-                Messages
-                {unread > 0 && <Badge n={unread} />}
-              </Link>
-              {isStaff && <Link href="/admin" className={`${link} hidden sm:inline-flex`}>Studio</Link>}
-              <span className="ml-1">
-                <ProfileMenu
-                  username={session.username}
-                  label="My profile"
-                  placement="below"
-                  linkClassName="flex rounded-full transition-opacity hover:opacity-85"
-                >
-                  <Avatar name={session.name} username={session.username || session.name} size={30} />
-                </ProfileMenu>
-              </span>
-              <form action={logoutAction} className="hidden sm:block">
+                <Avatar name={session.name} username={session.username || session.name} size={36} mine />
+              </ProfileMenu>
+              <form action={logoutAction} className="hidden wide:block">
                 <button type="submit" className={link}>Sign out</button>
               </form>
             </>
@@ -69,17 +56,9 @@ export async function SiteHeader() {
               <Link href="/signup" className="btn btn-primary ml-1 px-4 py-1.5">Join</Link>
             </>
           )}
-        </nav>
+        </div>
       </div>
     </header>
     </>
-  );
-}
-
-function Badge({ n }: { n: number }) {
-  return (
-    <span aria-hidden="true" className="animate-pop ml-1.5 rounded-full bg-accent px-1.5 text-[11px] leading-5 text-on-accent">
-      {n > 9 ? "9+" : n}
-    </span>
   );
 }

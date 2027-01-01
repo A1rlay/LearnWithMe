@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today · Learn with me</title>
+<meta name="description" content="Direction D, the night walk under your week's moon: a design sketch of the home screen.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,wght@0..100,400..600&display=swap">
+<style>
+:root {
+  --ground: #0a141b;            /* the night, and the page */
+  --sky: #0a1424;
+  --paper: #f6eddd;
+  --paper-2: #bfcacb;
+  --line: rgb(206 222 226 / .16);
+  --you: #ffb685;               /* apricot: Sofia, and everything that is hers to do */
+  --you-hi: #ffc9a3;
+  --on-you: #2a1207;
+  --buddy: #92e0b8;             /* green: her buddy */
+  --buddy-hi: #b9f0d2;
+  --lantern: #ffc46b;           /* lit lamps only */
+  --r-btn: 14px 14px 14px 4px;
+  --r-day: 10px;
+  --r-s: 6px;
+  --fast: 140ms; --base: 240ms; --light: 620ms;
+  --out: cubic-bezier(.2, .7, .2, 1);
+  --edge: clamp(20px, 5vw, 72px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--ground); color-scheme: dark; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 17px/1.5 Commissioner, "Segoe UI", sans-serif; font-variation-settings: "FLAR" 100; color: var(--paper); overflow-x: clip; }
+::selection { background: var(--you); color: var(--on-you); }
+a, button { color: inherit; font: inherit; font-variation-settings: inherit; -webkit-tap-highlight-color: transparent; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+ul, ol { list-style: none; padding: 0; }
+h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; border-radius: var(--r-s); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 20; background: var(--you); color: var(--on-you); padding: 12px 18px; border-radius: var(--r-s); }
+.skip:focus { top: 12px; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- navigation ---------- */
+.top { position: absolute; inset: 0 0 auto; z-index: 6; display: flex; align-items: center; gap: 28px; padding: 18px var(--edge); }
+.mark { font-weight: 600; font-size: 20px; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: center; gap: 10px; margin-right: auto; min-height: 44px; }
+.mark svg { width: 27px; height: 27px; }
+.nav { display: flex; gap: 6px; }
+.nav a { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; text-decoration: none; border-radius: var(--r-s); }
+.nav a svg { display: none; }
+.nav a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--you); opacity: 0; transition: opacity var(--base) var(--out); }
+.nav a:hover::after { opacity: .5; }
+.nav a[aria-current]::after { opacity: 1; }
+.nav a[aria-current] { font-weight: 600; }
+.nav b { font-weight: 600; font-size: 14px; color: var(--buddy); font-variant-numeric: tabular-nums; }
+.tools { display: flex; align-items: center; gap: 6px; }
+.tool { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: background-color var(--fast); text-decoration: none; }
+.tool:hover { background: rgb(246 237 221 / .12); }
+.face { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: var(--you); color: var(--on-you); }
+
+/* ---------- the land, and the moon behind it ---------- */
+.land { position: relative; isolation: isolate; overflow: clip; }
+.land > canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.land :is(.base, .things, .tag, .stone, .place) { opacity: 0; transition: opacity var(--light) var(--out); }
+.land.ready :is(.base, .things, .tag, .stone, .place) { opacity: 1; }
+.carry { animation: breathe 4.2s ease-in-out infinite alternate; }
+.picked, .kindle { opacity: 0; transition: opacity var(--light) var(--out); }
+.picked.on, .kindle.on { opacity: 1; }
+@keyframes breathe { 0% { opacity: .84 } 35% { opacity: .97 } 60% { opacity: .9 } 100% { opacity: 1 } }
+.grain { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tag { position: absolute; z-index: 3; font-size: 15px; line-height: 1.2; font-weight: 600; white-space: nowrap; transform: translate(-50%, 0); text-shadow: 0 1px 6px #060d12, 0 0 2px #060d12; pointer-events: none; color: var(--you); }
+.tag.him { color: var(--buddy); }
+.moon { position: absolute; width: calc(var(--mr) * 2.72); aspect-ratio: 1; left: calc(var(--mx) - var(--mr) * 1.36); top: calc(var(--my) - var(--mr) * 1.36); }
+.moon canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.marks { position: absolute; z-index: 3; width: calc(var(--mr) * 2.72); aspect-ratio: 1; left: calc(var(--mx) - var(--mr) * 1.36); top: calc(var(--my) - var(--mr) * 1.36); pointer-events: none; }
+.marks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.marks line { stroke: var(--paper); stroke-opacity: .55; stroke-width: 1; }
+.marks circle { fill: var(--paper); }
+.marks button { position: absolute; pointer-events: auto; min-height: 28px; min-width: 44px; padding: 0 4px; font-size: 15px; line-height: 28px; font-weight: 600; white-space: nowrap; color: var(--you); text-shadow: 0 0 6px #060d12; transition: color var(--fast); }
+.marks .him { color: var(--buddy); }
+.marks button:hover { color: var(--you-hi); } .marks .him:hover { color: var(--buddy-hi); }
+.marks button.on { text-decoration: underline 2px; text-underline-offset: 5px; }
+.marks [data-who=me] { text-align: right; translate: -100% -50%; } .marks [data-who=him] { translate: 0 -50%; }
+
+.hero { height: clamp(780px, 100svh, 1040px); background: var(--sky); --mr: clamp(130px, 18.6svh, 190px); --mx: 62%; --my: calc(var(--mr) + 82px); }
+.hero .copy { position: absolute; z-index: 4; left: var(--edge); top: clamp(112px, 15svh, 168px); bottom: 34px; width: 500px; display: flex; flex-direction: column; pointer-events: none; }
+.copy > * { pointer-events: auto; }
+h1 { font-size: 72px; line-height: 1; letter-spacing: -.035em; }
+.support { margin-top: 18px; font-size: 20px; line-height: 1.4; }
+.do { margin-top: clamp(24px, 4.4svh, 48px); }
+.btn { display: inline-flex; align-items: center; gap: 18px; min-height: 60px; padding: 8px 26px; background: var(--you); color: var(--on-you); border-radius: var(--r-btn); font-size: 20px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color var(--fast), transform var(--fast) var(--out); }
+.btn svg { transition: transform var(--base) var(--out); stroke-width: 2.2; }
+.btn:hover { background: var(--you-hi); }
+.btn:hover svg { transform: translateX(4px); }
+.btn:active { transform: translateY(1px); background: #f0a06c; }
+.btn:focus-visible { border-radius: var(--r-btn); }
+.where { margin-top: 16px; line-height: 1.45; }
+.where span { display: block; }
+.where span + span { color: var(--paper-2); }
+.ana { margin-top: clamp(20px, 3.6svh, 36px); padding-top: clamp(18px, 3svh, 30px); border-top: 1px solid var(--line); max-width: 430px; }
+.ana q { display: block; font-size: 19px; line-height: 1.4; text-wrap: pretty; }
+.ana p { margin-top: 6px; font-size: 15px; color: var(--paper-2); }
+.caption { display: none; }
+
+/* the week: her crescent opens right, his opens left, together they close */
+.week { margin-top: auto; max-width: 470px; }
+.week ol { display: grid; grid-template-columns: repeat(7, 1fr); margin-left: -10px; }
+.day { width: 100%; min-height: 84px; padding: 8px 4px 7px 10px; border-radius: var(--r-day); font-size: 15px; line-height: 1.3; color: var(--paper-2); transition: background-color var(--fast); }
+.day:hover { background: rgb(206 222 226 / .08); }
+.day[aria-pressed=true] { background: rgb(206 222 226 / .13); color: var(--paper); }
+.day:focus-visible { outline-offset: -1px; border-radius: var(--r-day); }
+.day svg { display: block; width: 24px; height: 24px; margin: 0 0 5px -2px; overflow: visible; }
+.day b { display: block; min-height: 1.3em; font-weight: 600; color: var(--paper); }
+.day .you { color: var(--you); } .day .him { color: var(--buddy); }
+.said { margin-top: 8px; font-size: 16px; min-height: 1.5em; }
+
+/* numbers standing on the path */
+.stone { position: absolute; z-index: 3; min-width: 32px; min-height: 32px; padding: 3px 6px; display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15px; line-height: 1.2; font-weight: 600; border-radius: var(--r-s); text-shadow: 0 1px 5px #060d12, 0 0 2px #060d12; }
+.stone em { font-style: normal; font-weight: 500; opacity: 0; transform: translateX(-4px); transition: opacity var(--base) var(--out), transform var(--base) var(--out); pointer-events: none; white-space: pre-line; }
+.stone em::first-line { font-weight: 600; }
+.stone:is(:hover, :focus-visible, [aria-pressed=true]) em { opacity: 1; transform: none; }
+.stone[aria-pressed=true] span { text-decoration: underline 2px; text-underline-offset: 5px; }
+.stone:hover { color: var(--you-hi); }
+
+.leo { position: absolute; z-index: 4; right: var(--edge); width: 202px; top: calc(var(--my) - 92px); }
+.leo h2 { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: 0; color: var(--buddy); }
+.leo .who { font-size: 15px; color: var(--paper-2); }
+.leo q, .leo .ask { display: block; margin: 12px 0 4px; font-size: 20px; line-height: 1.35; text-wrap: pretty; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: underline 2px var(--you); text-underline-offset: 6px; transition: color var(--fast), text-underline-offset var(--fast); }
+.link:hover { color: var(--you-hi); text-underline-offset: 8px; }
+.leo .link { color: var(--buddy); text-decoration-color: currentColor; }
+.leo .link:hover { color: var(--buddy-hi); }
+
+/* ---------- her path, the long view ---------- */
+.path { position: relative; padding-top: 72px; background: var(--ground); }
+.path > header { position: relative; z-index: 3; padding: 0 var(--edge); }
+h2 { font-size: 48px; line-height: 1.05; letter-spacing: -.028em; }
+.reach { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-top: -36px; }
+.reach::-webkit-scrollbar { display: none; }
+.long { height: 600px; min-width: 100%; }
+.place { position: absolute; z-index: 3; display: flex; flex-direction: column; text-align: center; align-items: center; border-radius: var(--r-s); }
+.place span { display: block; line-height: 1.2; text-shadow: 0 1px 6px #060d12; }
+.place .n { font-size: 18px; font-weight: 600; text-decoration: underline transparent 2px; text-underline-offset: 6px; transition: text-decoration-color var(--base); }
+.place:hover .n { text-decoration-color: rgb(217 236 228 / .55); }
+.place[aria-pressed=true] .n { text-decoration-color: var(--you); }
+.place .c { margin-top: 7px; font-size: 15px; color: var(--paper-2); }
+.inside { position: relative; z-index: 3; margin: -34px var(--edge) 0; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; }
+.inside p { font-size: 20px; line-height: 1.35; }
+
+/* skills: how far the light reaches, now and 30 days ago */
+.skills { display: grid; grid-template-columns: 3fr 9fr; gap: 24px 48px; padding: 104px var(--edge) 120px; }
+h3 { font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
+.key { margin-top: 20px; color: var(--paper-2); font-size: 16px; }
+.key span { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.key canvas { width: 90px; height: 90px; margin: -36px -34px -20px -30px; }
+.key span { position: relative; }
+.skills li { position: relative; display: grid; grid-template-columns: 1fr 104px; column-gap: 32px; align-items: end; }
+.skills li + li { margin-top: 26px; }
+.skills h4 { z-index: 1; position: absolute; left: 0; top: 0; font-size: 19px; line-height: 1.2; font-weight: 600; }
+.road { position: relative; height: 128px; }
+.road canvas { position: absolute; left: -80px; top: -60px; width: calc(100% + 160px); height: calc(100% + 60px); pointer-events: none; }
+.road small { position: absolute; bottom: 0; left: calc(var(--was) * 1%); translate: -50% 0; font-size: 14px; line-height: 1; color: var(--paper-2); font-variant-numeric: tabular-nums; }
+.pct { font-weight: 500; font-size: 40px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; padding-bottom: 18px; }
+.pct span { font-size: 24px; letter-spacing: 0; }
+.skills .later { min-height: 76px; }
+.skills .later .road { height: 76px; } .skills .later h4 { position: static; padding-left: 40px; align-self: center; }
+.skills .later p { padding-left: 40px; font-size: 16px; color: var(--paper-2); }
+.skills .later { grid-template-columns: 1fr; align-items: center; align-content: center; min-height: 72px; }
+.skills .later canvas { position: absolute; left: 0; top: 0; width: 30px; height: 72px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 34px; }
+.pair li + li { margin: 0; }
+
+/* a little night behind his words, and a tight dark edge on words that stand in front of light */
+section.leo::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -44px -72px -84px -60px; background: radial-gradient(closest-side, rgb(7 19 26 / .78), rgb(7 19 26 / .68) 50%, rgb(7 19 26 / .25) 78%, transparent); }
+:is(.tag, .stone, .marks button) { text-shadow: 0 0 2px #060d12, 0 0 3px #060d12, 0 0 4px #060d12, 0 0 5px #060d12, 0 0 9px #060d12; }
+
+@media (min-width: 1240px) and (max-width: 1400px) { h1 { font-size: 64px; } .hero .copy { width: 450px; } .hero { --mx: 60.5%; --mr: clamp(120px, 17svh, 142px); } }
+@media (max-width: 1239px) {
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .top { padding: 8px 14px 0 20px; }
+  .mark { font-size: 18px; }
+  .nav { position: fixed; inset: auto 0 0; z-index: 10; gap: 0; justify-content: space-around; background: #0c1822; border-top: 1px solid var(--line); padding: 0 6px env(safe-area-inset-bottom); }
+  .nav a { flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-height: 65px; padding: 0; font-size: 14px; line-height: 1; color: var(--paper-2); }
+  .nav a[aria-current] { color: var(--paper); }
+  .nav a svg { display: block; }
+  .nav a::after { top: 0; bottom: auto; left: 26%; right: 26%; }
+  .nav b { position: absolute; top: 8px; left: calc(50% + 15px); line-height: 1; }
+  .nav a:focus-visible { outline-offset: -4px; }
+  .hero { height: calc(100svh - 118px); min-height: 590px; max-height: 860px; --mr: clamp(74px, 11svh, 128px); --mx: 50%; --my: calc(var(--mr) + 178px); }
+  .hero .copy { inset: 64px 20px 14px; width: auto; }
+  h1 { font-size: clamp(34px, 10.2vw, 52px); }
+  .support { margin-top: 8px; font-size: 17px; text-wrap: balance; }
+  .do { margin-top: auto; }
+  .btn { width: 100%; max-width: 440px; justify-content: space-between; padding: 8px 20px; min-height: 58px; font-size: 19px; }
+  .where { margin-top: 10px; font-size: 16px; line-height: 1.4; }
+  .caption { display: block; margin: 0 0 10px; font-size: 16px; line-height: 1.35; min-height: 1.35em; text-shadow: 0 0 2px #060d12, 0 0 3px #060d12, 0 0 5px #060d12, 0 0 9px #060d12; }
+  .leo, .ana, .week { margin: 0 20px; max-width: 560px; }
+  section.leo::before { content: none; }
+  .leo { position: static; width: auto; padding: 14px 0 20px; }
+  .leo header { display: flex; align-items: baseline; gap: 10px; }
+  .leo q, .leo .ask { margin: 8px 0 2px; font-size: 21px; }
+  .week { padding: 22px 0 18px; border-top: 1px solid var(--line); }
+  .week ol { margin: 0 -6px; } .day { padding-left: 7px; font-size: 14px; }
+  .ana { padding: 24px 0 8px; }
+  .path { padding-top: 56px; }
+  h2 { font-size: 34px; }
+  .reach { scroll-snap-type: x proximity; margin-top: -14px; }
+  .long { height: 430px; min-width: 0; }
+  .place { scroll-snap-align: center; }
+  .inside { margin-top: -6px; }
+  .skills { grid-template-columns: 1fr; gap: 28px; padding: 64px 20px 72px; }
+  .key { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .skills li { grid-template-columns: 1fr 74px; column-gap: 16px; }
+  .road { height: 118px; } .pct { font-size: 32px; } .pct span { font-size: 20px; }
+  .pair { grid-template-columns: 1fr; gap: 8px; margin-top: 24px; }
+  .stone em { display: none; }
+}
+@media (min-width: 900px) and (max-width: 1239px) { .hero { --mx: 69%; --mr: clamp(96px, 15svh, 140px); --my: calc(var(--mr) + 72px); } .hero .copy { width: 440px; right: auto; top: 96px; } .do { margin-top: 32px; } .caption { margin: 0 0 6px; } .hero .copy .where { margin-bottom: auto; } }
+@media (max-width: 359px) { .support { font-size: 15.5px; } .btn { font-size: 16.5px; gap: 8px; padding: 8px 15px; letter-spacing: -.01em; } .where { font-size: 15px; } .where span + span { letter-spacing: -.01em; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .carry { animation: none; }
+  .btn:hover svg, .stone em { transform: none; transition: opacity var(--fast); }
+  .btn { transition: background-color var(--fast); }
+  .picked, .kindle { transition-duration: var(--fast); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="#main"><svg viewBox="0 0 27 27" aria-hidden="true"><path d="M13 2A11.500 11.500 0 0 0 13 25A15 15 0 0 1 13 2z" fill="#ffb685"/><path d="M16 5.500A9 9 0 0 1 16 21.500A12 12 0 0 0 16 5.500z" fill="#92e0b8"/></svg>Learn with me</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#main" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.500 9l2 2M19.500 9l-2 2"/></svg>Today</a>
+    <a href="#subjects"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.500c3-1 5.500-.5 8 1.500 2.500-2 5-2.500 8-1.500V18c-3-1-5.500-.5-8 1.500C9.500 17.500 7 17 4 18zM12 7v12"/></svg>Subjects</a>
+    <a href="#buddies"><svg class="i" viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 19c.4-4 2.500-6 6-6s5.600 2 6 6M15.500 5.200a3.200 3.200 0 0 1 0 5.700M17.500 13.600c2.400.7 3.700 2.500 4 5.400"/></svg>Buddies <b>1<span class="sr"> request</span></b></a>
+    <a href="#messages"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11.500H10.500L6 20v-3.500H4z"/></svg>Messages <b>2<span class="sr"> unread</span></b></a>
+  </nav>
+  <div class="tools">
+    <button class="tool" type="button" aria-label="Switch to the light theme"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/></svg></button>
+    <a class="tool" href="#profile" aria-label="Sofia Reyes, your profile"><span class="face">SR</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="land hero" id="hero" aria-labelledby="h1">
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="moon" id="moon" role="img"><canvas aria-hidden="true"></canvas></div>
+    <canvas class="base" role="img" aria-label="Your path in Programming at night. The lamps of steps 1 and 2 are lit. You stand at step 3, and the lamps of steps 4 to 6 wait unlit up the valley."></canvas>
+    <canvas class="carry" aria-hidden="true"></canvas><canvas class="kindle" aria-hidden="true"></canvas><canvas class="picked" aria-hidden="true"></canvas>
+    <div class="grain"></div><canvas class="things" aria-hidden="true"></canvas>
+    <div class="marks" id="marks" aria-hidden="true"><svg></svg></div>
+    <div class="copy" id="copy">
+      <h1 id="h1">One more this week, Sofia.</h1>
+      <p class="support" id="support">You've done 2 of 3. Leo has done 1 of 3.</p>
+      <div class="do">
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <a class="btn" id="go" href="quiz.html"><span id="goText">Continue: Counting with for</span> <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="where" id="where"><span>Quiz, 6 questions</span><span>Programming, step 3 of 6, “Repeating things”</span></p>
+      </div>
+    </div>
+  </section>
+  <section class="leo" id="leo" aria-labelledby="leoName">
+    <header><h2 id="leoName">Leo Park</h2><p class="who">practised yesterday</p></header>
+    <q>While loops got me. Want to go over it tonight?</q>
+    <a class="link" href="#messages">Reply to Leo</a>
+  </section>
+  <section class="week" id="week" aria-label="This week"><ol id="days"></ol><p class="said" id="said" aria-live="polite"></p></section>
+  <section class="ana" id="ana" aria-label="From your expert"><q>Say each loop out loud before you run it. It sounds silly and it works.</q><p>Made by Ana Torres, your Programming expert</p></section>
+
+  <section class="path" id="path" aria-labelledby="h2">
+    <header><h2 id="h2">Your path in Programming</h2></header>
+    <div class="reach" id="reach" tabindex="-1">
+      <div class="land long" id="long">
+        <canvas class="sky" aria-hidden="true"></canvas><canvas class="base" role="img" aria-label="The same path seen from the side, with its six steps from left to right."></canvas>
+        <canvas class="carry" aria-hidden="true"></canvas><canvas class="kindle" aria-hidden="true"></canvas><canvas class="picked" aria-hidden="true"></canvas>
+        <div class="grain"></div><canvas class="things" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="inside"><p id="inside" aria-live="polite"></p><a class="link" href="#activities">See all 15 activities</a></div>
+    <div class="skills">
+      <div><h3>Your skills</h3><p class="key"><span><canvas data-key="lit"></canvas>% correct right now</span><span><canvas data-key="dark"></canvas>30 days ago</span></p></div>
+      <div><ul id="skills"></ul><ul class="pair" id="later"></ul></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- sample data: everything in the picture comes from here ---------- */
+const Q = new URLSearchParams(location.search), STATE = Q.get('state'), DONE = STATE === 'done', ALONE = STATE === 'nobuddy', GOAL = Math.min(7, Math.max(1, +Q.get('goal') || 3));
+let STEPS = [['First steps', 4, 4], ['Making decisions', 2, 2], ['Repeating things', DONE ? 1 : 0, 2], ['Lists and functions', 0, 3], ['Finding bugs', 0, 2], ['How the web works', 0, 2]]
+  .map(([name, done, of]) => ({ name, done, of }));
+const SKILLS = [['Programming basics', 80, 62], ['Logic and conditions', 65, 50], ['Loops', 72, 45]], LATER = ['Debugging', 'Web basics'];
+const TODAY = DONE ? 6 : 4, MINE = DONE ? (GOAL > 3 ? [0, 1, 2, 3, 4, 5, 6].slice(7 - GOAL) : [0, 2, 4]) : [0, 2], HIS = ALONE ? [] : DONE ? (GOAL > 3 ? [0, 1, 2, 3, 4, 5, 6].slice(7 - GOAL) : [3, 4, 5]) : [3];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const HERE = STEPS.findIndex(s => s.done < s.of), N = STEPS.length;
+const $ = s => document.querySelector(s);
+
+/* ---------- small maths ---------- */
+const { min, max, abs, floor, sqrt, exp, log, sin, pow, PI } = Math;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
+const ease = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s), s ^= s + Math.imul(s ^ s >>> 7, 61 | s)) ^ s >>> 14) >>> 0;
+const R = rng(7), rnd = () => R() / 4294967296, GRID = Float32Array.from({ length: 65536 }, rnd);
+const noise = (x, y) => {
+  const i = floor(x), j = floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+  const a = (i & 255) | (j & 255) << 8, b = (i + 1 & 255) | (j & 255) << 8, c = (i & 255) | (j + 1 & 255) << 8, d = (i + 1 & 255) | (j + 1 & 255) << 8;
+  return (GRID[a] * (1 - u) + GRID[b] * u) * (1 - v) + (GRID[c] * (1 - u) + GRID[d] * u) * v;
+};
+const fbm = (x, y, o = 3) => { let s = 0, a = .5, t = 0; while (o--) { s += noise(x, y) * a; t += a; a *= .5; x = x * 2.03 + 17; y = y * 2.03 + 9; } return s / t; };
+
+/* ---------- trees: a few drawn once, then planted in the land with real depth ---------- */
+const TREES = Array.from({ length: 6 }, (_, k) => [176, 60, 26].map(h => {
+  const w = floor(h * .62), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
+  const r = rng(40 + k), q = () => r() / 4294967296; g.scale(h / 176, h / 176);
+  const W = 109, m = W / 2; g.fillStyle = 'rgb(70,0,0)'; g.fillRect(m - 2, 120, 4, 56);
+  if (k < 4) for (let y = 4; y < 164; y += 3.4) {
+    const s = pow(y / 168, .84) * (36 + k * 3) * (.72 + .4 * abs(sin(y * .19 + k)));
+    for (const d of [-1, 1]) { const l = s * (.65 + q() * .5); g.fillStyle = `rgb(${90 + q() * 110 | 0},0,0)`; g.beginPath(); g.moveTo(m, y - 5); g.lineTo(m + d * l, y + 5 + q() * 6); g.lineTo(m + d * l * .55, y + 6); g.lineTo(m, y + 7); g.fill(); }
+  } else for (let n = 0; n < 420; n++) {
+    const a = q() * PI * 2, e = sqrt(q()), x = m + Math.cos(a) * e * 44, y = 72 + sin(a) * e * 62 + noise(x * .07 + k * 9, 3) * 16 - 8;
+    g.fillStyle = `rgb(${clamp(150 - (y - 50) * .8 + q() * 60, 70, 210) | 0},0,0)`; g.beginPath(); g.ellipse(x, y, 4 + q() * 5, 2.500 + q() * 3, q() * 3, 0, 7); g.fill();
+  }
+  return { w, h, px: g.getImageData(0, 0, w, h).data };
+}));
+
+/* ---------- the land: one height field, two cameras, lit by the moon ---------- */
+const AP = [255, 168, 112], GR = [112, 224, 166];
+function paintSky(el, view) {                                                   // first and cheap: the sky, small and stretched, with the light the two halves throw on it
+  const W = el.clientWidth, H = el.clientHeight, o = view(W, H, innerWidth <= 1239, el), { hor, across } = o, M = o.moon;
+  const sky = el.querySelector('.sky'), ss = .2, sw = Math.ceil(W * ss), sh = Math.ceil((across ? H * .6 : hor + 20) * ss);
+  sky.width = sw; sky.height = sh; sky.style.height = sh / ss + 'px'; sky.style.width = sw / ss + 'px';
+  { const g = sky.getContext('2d'), im = g.createImageData(sw, sh), D = im.data;
+    for (let Y = 0, p = 0; Y < sh; Y++) for (let X = 0; X < sw; X++, p += 4) {
+      const sx = X / ss, sy = Y / ss, v = clamp(sy / o.sky), a = ease(0, .8, v), c = ease(.5, 1.1, v), e = o.fade(sy);
+      let r = mix(mix(9, 17, a), 42, c), G = mix(mix(18, 40, a), 76, c), b = mix(mix(36, 64, a), 92, c);
+      const cl = ease(.45, .75, fbm(sx * .0036 + 8, sy * .022 + sx * .002, 4)) * ease(.05, .5, v);
+      if (M.r) { const d1 = Math.hypot(sx - M.x + M.r * .35, sy - M.y) / M.r, d2 = Math.hypot(sx - M.x - M.r * .35, sy - M.y) / M.r;
+        const h1 = M.me * (.62 * exp(-d1 * d1 * 1.1) + .22 * exp(-d1 * .9) + cl * .3 * exp(-d1 * .5)), h2 = M.him * (.52 * exp(-d2 * d2 * 1.1) + .2 * exp(-d2 * .9) + cl * .28 * exp(-d2 * .5));
+        r += 190 * h1 + 50 * h2; G += 96 * h1 + 150 * h2; b += 50 * h1 + 100 * h2; }
+      else { r += cl * 9; G += cl * 12; b += cl * 12; }
+      const n = (noise(X * 3.1, Y * 3.7) - .5) * 2; D[p] = mix(r, 10, e) + n; D[p + 1] = mix(G, 20, e) + n; D[p + 2] = mix(b, 27, e) + n; D[p + 3] = 255;
+    } g.putImageData(im, 0, 0); }
+  return o;
+}
+function makeLand(el, view) {
+  const W = el.clientWidth, H = el.clientHeight, small = innerWidth <= 1239, q = small ? 1 : .6, tick = [performance.now()], lap = n => tick.push(n + ' ' + Math.round(performance.now() - tick[0]));
+  const w = floor(W * q), h = floor(H * q), o = el.view || paintSky(el, view), { f, cx, hor, cam, across } = o, M = o.moon;
+  // the path as knots: for the walk they are keyed by depth, for the long view by distance across
+  const K = o.knots.map(k => ({ x: (k.sx - cx) * k.d / f, z: k.d, y: cam - (k.sy - hor) * k.d / f })).sort((a, b) => across ? a.x - b.x : a.z - b.z);
+  const keyOf = across ? k => k.x : k => log(k.z), k0 = keyOf(K[0]), k1 = keyOf(K.at(-1)), LUT = 1600, lc = new Float32Array(LUT + 1), ly = new Float32Array(LUT + 1);
+  for (let i = 0, s = 0; i <= LUT; i++) {
+    const key = k0 + (k1 - k0) * i / LUT; while (s < K.length - 2 && key > keyOf(K[s + 1])) s++;
+    const t = clamp((key - keyOf(K[s])) / (keyOf(K[s + 1]) - keyOf(K[s]))), e = t * t * (3 - 2 * t);
+    lc[i] = across ? mix(K[s].z, K[s + 1].z, e) : mix(K[s].x, K[s + 1].x, e); ly[i] = mix(K[s].y, K[s + 1].y, across ? e : t);
+  }
+  const at = (x, z) => clamp(((across ? x : log(z)) - k0) / (k1 - k0)) * LUT | 0;
+  const half = z => .75 + .013 * z;
+  const height = (x, z, i = at(x, z)) => {
+    const side = across ? z - lc[i] : x - lc[i], c = abs(side), hw = half(z), off = ease(hw * 1.2, hw * 3 + 9, c);
+    let y = ly[i];
+    if (off) { if (across) y += side < 0 ? side * .1 - off * 1.2 * fbm(x * .12, z * .12, 2) : off * (fbm(x * .035 + 5, z * .035, 3) - .34) * min(26, c * .34);
+    else y += off * ((fbm(x * .03 + 31, z * .03, 3) - .36) * min(z * .2, 30) + (side < 0 ? min(c * .05, 5) * ease(10, 40, z) : 0)); }
+    const far = z > o.end ? ease(o.end, o.end * 1.9, z) : 0;
+    if (far) { const v = across ? 1 : 1 - .8 * exp(-pow((cx + x * f / z - M.x) / (M.r * 1.55), 4)); y += far * (o.peak * v * (.35 + pow(fbm(x * .011 + 3, z * .006, 4), 1.5) * 2) - y * .5); }
+    return y;
+  };
+  const Z = new Float32Array(w * h).fill(1e9), T = new Float32Array(w * h), S = new Float32Array(w * h), E = new Float32Array(w * h);   // depth, how well it takes light, slope, which side it faces
+  const fq = f * q, hq = hor * q, cq = cx * q, ZS = []; for (let z = o.near; z < o.end * 4.2; z *= z < 40 ? 1.016 : 1.024) ZS.push(z);
+  const nz = ZS.length, back = 8, old = new Float32Array(nz * back);
+  for (let X = 0; X < w; X++) {
+    let top = h, pz = o.near, ph = height((X - cq) * pz / fq, pz);
+    for (let k = 0; k < nz; k++) {
+      const z = ZS[k], x = (X - cq) * z / fq, y = height(x, z), dx = back * z / fq, j = k * back + X % back, was = X < back ? height(x - dx, z) : old[j]; old[j] = y;
+      const sy = hq + (cam - y) * fq / z;
+      if (sy < top) {
+        const sl = (y - was) / dx, lit = clamp(.5 - (y - ph) / (z - pz + .001) * .5 + sl * .55), face = clamp(.5 - sl * 1.1), a = max(0, sy | 0), n = top - a;
+        for (let Y = a, m = 0; Y < top; Y++, m++) { const p = Y * w + X; Z[p] = mix(z, pz, m / n); S[p] = lit; E[p] = face; }
+        top = a;
+      }
+      pz = z; ph = y;
+    }
+  }
+  lap('shape');
+  // plant trees, never in front of the path
+  const line = []; for (let i = 0; i <= LUT; i += 14) { const key = k0 + (k1 - k0) * i / LUT, z = across ? lc[i] : exp(key), x = across ? key : lc[i]; line.push([cx + x * f / z, hor + (cam - ly[i]) * f / z, z]); }
+  const isTree = new Uint8Array(w * h), r2 = rng(o.seed), q2 = () => r2() / 4294967296;
+  for (let n = 0; n < o.trees; n++) {
+    const z = o.near * 1.5 * pow(o.end * 2.6 / o.near / 1.5, pow(q2(), .8)), sx = (q2() * 1.1 - .05) * W, x = (sx - cx) * z / f, i = at(x, z), c = abs(across ? z - lc[i] : x - lc[i]);
+    const kind = q2() * (z > o.end * .7 ? 4 : 6) | 0, pick = q2(), tall = (kind < 4 ? 6.500 : 5) * (.6 + q2() * .7) * min(1, .55 + z / 90);
+    if (c < half(z) * 2 + 2.500 || fbm(x * .05 + 60, z * .05, 2) < .5 - z * .0006 + pick * .08) continue;
+    const y = height(x, z), sy = hor + (cam - y) * f / z, px = tall * f / z, wide = px * .31;
+    if (o.keep(sx, sy, px)) continue;
+    if (line.some(([a, b, d]) => abs(a - sx) < wide + 16 && d > z - 1 && b > sy - px - 6 && b < sy + 40 + px * .1)) continue;
+    const H2 = px * q, t = TREES[kind][H2 > 70 ? 0 : H2 > 26 ? 1 : 2], sc = t.h / H2, W2 = t.w / sc, X0 = sx * q - W2 / 2, Y0 = sy * q - H2 * .97;
+    for (let Y = max(0, Y0 | 0); Y < min(h, Y0 + H2); Y++) for (let X = max(0, X0 | 0); X < min(w, X0 + W2); X++) {
+      const u = (X - X0) * sc | 0, v = (Y - Y0) * sc | 0; if (u < 0 || v < 0 || u >= t.w || v >= t.h) continue;
+      const s = (v * t.w + u) * 4, p = Y * w + X; if (t.px[s + 3] > 110 && z < Z[p]) { Z[p] = z; S[p] = t.px[s] / 255; E[p] = u / t.w; isTree[p] = 1; }
+    }
+  }
+  lap('trees');
+  // the light the two halves of the moon send: apricot from her side, green from his
+  const sideOf = sx => ease(M.x - W * .24, M.x + W * .24, sx), reachOf = (sx, sy) => exp(-pow((sx - M.x) / (W * (small ? .7 : .4)), 2)) * mix(1, .42, clamp((sy - hor) / (H - hor)));
+  // colour: ground by light, path and mist. Few tones, soft steps. Where there is no land the picture stays open to the sky
+  el.view = null; const SX = new Float32Array(w), RE = new Float32Array(w), SH = new Float32Array(w), full = o.shade(0, H) || 1; for (let X = 0; X < w; X++) { SX[X] = sideOf(X / q); RE[X] = reachOf(X / q, hor); SH[X] = o.shade(X / q, H); }
+  const base = el.querySelector('.base'); base.width = w; base.height = h; const g = base.getContext('2d'), im = g.createImageData(w, h), D = im.data;
+  for (let Y = 0; Y < h; Y++) { const sy = Y / q, e = o.fade(sy), down = mix(1, .42, clamp((sy - hor) / (H - hor))), dark = o.shade(0, sy) / full;
+    for (let X = 0; X < w; X++) {
+    const p = Y * w + X, z = Z[p], sx = X / q; let r, G, b, alpha = 255;
+    if (z > 1e8) { // thin mist that passes in front of the moon's foot
+      if (!M.r || sy < M.y || abs(sx - M.x) > M.r * 2.4) continue;
+      const k = ease(M.y + M.r * .25, M.y + M.r * 1.25, sy) * (1 - ease(M.r * 1.2, M.r * 2.4, abs(sx - M.x))); if (k < .01) continue;
+      const s = sideOf(sx), a = ease(.3, .74, fbm(sx * .008 + 3, sy * .035, 3)) * k * .62; r = mix(104, 66, s); G = mix(92, 118, s); b = 104; alpha = a * 255;
+    } else {
+      const x = (X - cq) * z / fq, wy = cam - (Y - hq) * z / fq, s = SX[X], re = RE[X] * down, a1 = M.me * re * (1 - s * .8), g1 = M.him * re * (.2 + s * .8); let t, e1 = (1 - E[p]) * a1, e2 = E[p] * g1;
+      if (isTree[p]) { t = S[p]; r = 7 + t * 15; G = 18 + t * 26; b = 25 + t * 28; T[p] = .22 + t * .6; r += (92 * e1 + 12 * e2) * t; G += (44 * e1 + 66 * e2) * t; b += (22 * e1 + 40 * e2) * t; }
+      else {
+        const det = noise(x * 1.3, z) * .7 + noise(x * 3.1, z * 2.3) * .3, tuft = noise(x * 5.500, z * 2.200); t = clamp(S[p] * .8 + (det - .5) * .55 + (tuft - .5) * .22);
+        t = mix(t, floor(t * 5 + .5) / 5, .62);
+        r = 11 + t * 25; G = 25 + t * 38; b = 33 + t * 38;
+        r += (150 * e1 + 14 * e2) * t; G += (72 * e1 + 112 * e2) * t; b += (34 * e1 + 66 * e2) * t;
+        const i = at(x, z), u = across ? z - lc[i] : x - lc[i], c = abs(u), hw = half(z), pathy = (1 - ease(hw * .74, hw * 1.08, c + (det - .5) * hw * .7)) * (1 - ease(o.stop, o.stop * 1.2, z));
+        if (pathy > 0) { const rim = ease(.3, .95, c / hw), k = pathy * .84;
+          r = mix(r, 70 + tuft * 26, k); G = mix(G, 84 + tuft * 24, k); b = mix(b, 88 + tuft * 18, k);
+          const l1 = M.me * pathy * re * (u < 0 ? .35 + rim : .3) * (1 - s * .55), l2 = M.him * pathy * re * (u > 0 ? .35 + rim : .3) * (.35 + s * .65);
+          r += 118 * l1 + 4 * l2; G += 54 * l1 + 82 * l2; b += 18 * l1 + 44 * l2; }
+        T[p] = mix(.34 + tuft * .2 + GRID[(X * 7 ^ Y * 131) & 65535] * .2, .95 + tuft * .2, pathy);
+      }
+      const mist = 1 - exp(-max(0, z - o.clear) / o.fog), low = z < o.clear * 1.2 ? 0 : clamp(1 - (wy - o.low) / 7) * ease(o.clear * 1.2, o.end, z) * (.35 + noise(x * .02, z * .03) * .6), m = clamp(mist + low * (1 - mist) * .6);
+      r = mix(r, 44 + 92 * a1 + 16 * g1, m); G = mix(G, 78 + 30 * a1 + 62 * g1, m); b = mix(b, 94 + 4 * a1 + 30 * g1, m);
+    }
+    const d = SH[X] * dark; r = mix(mix(r, 6, d), 10, e); G = mix(mix(G, 15, d), 20, e); b = mix(mix(b, 22, d), 27, e);
+    const i = p * 4; D[i] = r; D[i + 1] = G; D[i + 2] = b; D[i + 3] = alpha; } }
+  g.putImageData(im, 0, 0);
+
+  lap('colour'); document.documentElement.dataset.laps = tick.slice(1).join(' / ');
+  const put = (x, z) => { const y = height(x, z); return { x, y, z, sx: cx + x * f / z, sy: hor + (cam - y) * f / z, s: clamp(f / z, o.least, o.most) }; };
+  // lamplight that really falls on this ground and on these trees
+  const light = (cv, lamps, rgb, power) => {
+    const sc = small ? .5 : .55; cv.width = w * sc; cv.height = h * sc; const g = cv.getContext('2d'), im = g.createImageData(cv.width, cv.height), A = new Float32Array(cv.width * cv.height);
+    for (const l of lamps) {
+      const big = l.s * l.z / f, r0 = 2.300 * big * (l.r || 1), reach = r0 * 4.4 * f / l.z * q * sc, lx = l.sx * q * sc, ly2 = l.sy * q * sc, ht = l.y + 1.3 * big;
+      for (let Y = max(0, ly2 - reach | 0); Y < min(cv.height, ly2 + reach); Y++) for (let X = max(0, lx - reach | 0); X < min(cv.width, lx + reach); X++) {
+        const X1 = X / sc | 0, Y1 = Y / sc | 0, p = Y1 * w + X1, z = Z[p]; if (z > 1e8) continue;
+        const a = (X1 - cq) * z / fq - l.x, c = z - l.z, e = cam - (Y1 - hq) * z / fq - ht, d = (a * a + c * c + e * e) / (r0 * r0);
+        if (d < 19) A[Y * cv.width + X] += T[p] * power / pow(1 + d, 1.55) * (1 - d / 19);
+      }
+    }
+    for (let p = 0; p < A.length; p++) if (A[p]) { const a = 1 - exp(-A[p]), e = 1 - o.fade((p / cv.width | 0) / q / sc); im.data[p * 4] = rgb[0]; im.data[p * 4 + 1] = mix(rgb[1], rgb[1] * .78, 1 - a); im.data[p * 4 + 2] = mix(rgb[2], rgb[2] * .6, 1 - a); im.data[p * 4 + 3] = a * 235 * e; }
+    g.putImageData(im, 0, 0);
+  };
+  const stars = g => { const r = rng(5), s = () => r() / 4294967296; for (let n = 0; n < W * .07; n++) { const x = s() * W, y = pow(s(), 1.3) * (across ? H * .36 : hor * .8), e = .18 + s() * .5, k = .5 + s() * .65, p = floor(y * q) * w + floor(x * q); if (Z[p] > 1e8 && Math.hypot(x - M.x, y - M.y) > M.r * 1.25) { g.fillStyle = `rgba(246,237,221,${e * (1 - o.fade(y))})`; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); } } };
+  return { el, W, H, o, put, at, light, half, stars, center: key => { const i = clamp((key - k0) / (k1 - k0)) * LUT | 0; return across ? [key, lc[i]] : [lc[i], exp(key)]; }, base, q };
+}
+
+/* ---------- things that stand on the land ---------- */
+function lamp(g, l, state) {                                                 // state: lit, dark, or pale: the step being looked at
+  const s = l.s, lw = max(1.2, .07 * s), d = l.side || 1; g.save(); g.translate(l.sx, l.sy); g.lineCap = 'round';
+  const gx = d * .42 * s, gy = -1.72 * s, a = .17 * s, hgt = .46 * s;
+  if (state === 'lit') { const c = g.createRadialGradient(gx, gy + hgt / 2, 0, gx, gy + hgt / 2, 1.9 * s); c.addColorStop(0, 'rgba(255,205,120,.62)'); c.addColorStop(.22, 'rgba(255,186,92,.26)'); c.addColorStop(.55, 'rgba(255,170,80,.07)'); c.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = c; g.fillRect(gx - 2 * s, gy - 2 * s, 4 * s, 4.200 * s); }
+  g.strokeStyle = state === 'lit' ? '#2a2015' : '#0a1414'; g.lineWidth = lw; g.beginPath(); g.moveTo(0, .06 * s); g.lineTo(0, -1.78 * s); g.quadraticCurveTo(0, -2.08 * s, d * .22 * s, -2.06 * s); g.quadraticCurveTo(gx, -2.04 * s, gx, gy - .1 * s); g.stroke();
+  if (state !== 'lit') { g.strokeStyle = 'rgba(190,214,208,.5)'; g.lineWidth = max(.7, lw * .28); g.beginPath(); g.moveTo(-lw * .34, 0); g.lineTo(-lw * .34, -1.74 * s); g.stroke(); }
+  g.beginPath(); g.moveTo(gx - a * .8, gy); g.lineTo(gx + a * .8, gy); g.lineTo(gx + a, gy + hgt); g.lineTo(gx - a, gy + hgt); g.closePath();
+  if (state === 'lit') { const c = g.createLinearGradient(0, gy, 0, gy + hgt); c.addColorStop(0, '#ffc873'); c.addColorStop(.6, '#fff3d2'); c.addColorStop(1, '#ffb854'); g.fillStyle = c; }
+  else g.fillStyle = 'rgba(120,152,154,.42)';
+  if (state === 'pale') { const c = g.createRadialGradient(gx, gy + hgt / 2, 0, gx, gy + hgt / 2, 1.5 * s); c.addColorStop(0, 'rgba(214,240,231,.6)'); c.addColorStop(.3, 'rgba(200,232,222,.18)'); c.addColorStop(1, 'rgba(200,232,222,0)'); g.save(); g.fillStyle = c; g.beginPath(); g.arc(gx, gy + hgt / 2, 1.5 * s, 0, 7); g.fill(); g.restore(); g.fillStyle = '#e8f6ef'; g.beginPath(); g.moveTo(gx - a * .8, gy); g.lineTo(gx + a * .8, gy); g.lineTo(gx + a, gy + hgt); g.lineTo(gx - a, gy + hgt); g.closePath(); }
+  g.fill(); g.strokeStyle = state === 'lit' ? '#5a3a14' : '#cfe0d8'; g.lineWidth = max(.9, .035 * s); g.stroke();
+  g.fillStyle = state === 'lit' ? '#3a270f' : '#0f1d1d'; g.beginPath(); g.moveTo(gx - a * 1.2, gy + .02 * s); g.lineTo(gx, gy - .15 * s); g.lineTo(gx + a * 1.2, gy + .02 * s); g.fill(); g.fillRect(gx - a * 1.1, gy + hgt, a * 2.2, .05 * s);
+  g.restore();
+}
+function walker(g, p, who) {                                                 // drawn in units of body height, seen from behind
+  const u = p.s * 2.250, d = who.hand; g.save(); g.translate(p.sx, p.sy); g.scale(u * d, u); g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = 'rgba(4,10,10,.5)'; g.beginPath(); g.ellipse(-.1, .005, .26, .035, 0, 0, 7); g.fill();
+  const shape = (c, pts) => { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) g.bezierCurveTo(...pts.slice(i, i + 6)); g.closePath(); g.fill(); };
+  const lit = (a, b) => { const c = g.createLinearGradient(-.17, 0, .17, 0); c.addColorStop(0, a); c.addColorStop(.55, a); c.addColorStop(1, b); return c; };
+  // legs mid step, boots
+  g.strokeStyle = lit('#121b1f', '#4a3a2b'); g.lineWidth = .088; g.beginPath(); g.moveTo(-.052, -.44); g.quadraticCurveTo(-.066, -.24, -.07, -.05); g.moveTo(.058, -.44); g.quadraticCurveTo(.075, -.26, .062, -.09); g.stroke();
+  g.fillStyle = '#0b1012'; g.beginPath(); g.roundRect(-.125, -.055, .1, .055, .02); g.roundRect(.02, -.1, .092, .055, .02); g.fill();
+  // far arm, coat, pack
+  g.strokeStyle = who.dark; g.lineWidth = .072; g.beginPath(); g.moveTo(-.125, -.765); g.quadraticCurveTo(-.19, -.62, -.155, -.47); g.stroke();
+  const hem = -who.hem; shape(lit(who.dark, who.coat), [-.065, -.845, -.16, -.82, -.16, -.74, -.15, -.62, -.145, -.53, -.17, hem - .06, -.178, hem, -.06, hem + .028, .06, hem + .028, .178, hem, .17, hem - .06, .145, -.53, .15, -.62, .16, -.74, .16, -.82, .065, -.845]);
+  shape(lit(who.pack[0], who.pack[1]), [-.095, -.79, -.05, -.825, .05, -.825, .095, -.79, .118, -.7, .118, -.6, .1, -.53, .05, -.505, -.05, -.505, -.1, -.53, -.118, -.6, -.118, -.7, -.095, -.79]);
+  g.strokeStyle = 'rgba(8,12,12,.55)'; g.lineWidth = .012; g.beginPath(); g.moveTo(-.1, -.69); g.quadraticCurveTo(0, -.665, .1, -.69); g.stroke();
+  // arm with the lantern
+  g.strokeStyle = lit(who.dark, who.edge); g.lineWidth = .074; g.beginPath(); g.moveTo(.128, -.765); g.quadraticCurveTo(.215, -.665, .262, -.585); g.stroke(); g.fillStyle = '#d99a63'; g.beginPath(); g.arc(.272, -.572, .029, 0, 7); g.fill();
+  // neck, head, hair
+  g.fillStyle = '#9a6844'; g.fillRect(-.03, -.88, .06, .06);
+  shape(lit(who.hair, who.hairLit), [-.072, -.93, -.082, -1.02, .082, -1.02, .074, -.93, .07, -.885, .04, -.868, 0, -.868, -.04, -.868, -.066, -.885, -.072, -.93]);
+  if (who.bun) { g.fillStyle = lit(who.hair, who.hairLit); g.beginPath(); g.arc(-.004, -1.014, .043, 0, 7); g.fill(); }
+  else { g.fillStyle = lit(who.pack[0], who.edge); g.beginPath(); g.roundRect(-.085, -.882, .17, .052, .026); g.fill(); }
+  // the lantern itself
+  const x = .275, y = -.5, c = g.createRadialGradient(x, y + .04, 0, x, y + .04, .8); c.addColorStop(0, `rgba(${who.glow[0]},.75)`); c.addColorStop(.16, `rgba(${who.glow[1]},.32)`); c.addColorStop(.5, `rgba(${who.glow[1]},.07)`); c.addColorStop(1, `rgba(${who.glow[1]},0)`); g.fillStyle = c; g.beginPath(); g.arc(x, y + .04, .8, 0, 7); g.fill();
+  g.strokeStyle = '#2a1c0d'; g.lineWidth = .012; g.beginPath(); g.arc(x, y - .03, .04, PI, 0); g.stroke(); g.fillStyle = who.flame; g.beginPath(); g.roundRect(x - .04, y - .02, .08, .115, .016); g.fill(); g.fillStyle = '#3a270f'; g.fillRect(x - .05, y - .035, .1, .024); g.fillRect(x - .048, y + .09, .096, .018);
+  g.restore();
+}
+const SOFIA = { hand: 1, hem: .36, coat: '#c76440', dark: '#4a231b', edge: '#f09a68', pack: ['#2a2a2c', '#7a5f40'], hair: '#160f0e', hairLit: '#5a3320', bun: 1, glow: ['255,206,150', '255,178,112'], flame: '#fff0d6' };
+const LEO = { hand: 1, hem: .43, coat: '#4d9a77', dark: '#16362f', edge: '#8fdcb4', pack: ['#1f2b2c', '#48685a'], hair: '#191412', hairLit: '#4a4030', glow: ['176,255,214', '104,224,164'], flame: '#eafff2' };
+
+/* ---------- cameras ---------- */
+const WARM = [255, 186, 92], PALE = [205, 232, 224], none = () => 0;
+const mePart = MINE.length / GOAL, hisPart = ALONE ? 0 : HIS.length / GOAL;
+const moonAt = (el, W) => { const m = $('#moon'), r = m.offsetWidth / 2.72; return { x: m.offsetLeft + r * 1.36, y: m.offsetTop + r * 1.36, r, me: (DONE ? 1.18 : 1) * (.6 + .5 * min(1, mePart)), him: ALONE ? 0 : (DONE ? 1.18 : 1) * (.62 + .48 * min(1, hisPart)) }; };
+const walk = (W, H, small, el) => {
+  const moon = moonAt(el, W), tab = small && W >= 900, c = tab ? W * .69 : small ? W * .5 : W * .665, amp = small ? min(W * .25, 150) : min(W * .125, 200), lo = small ? H * (tab ? .88 : W > 700 ? .73 : .79) : H * .9, hor = moon.y + moon.r + (small ? 14 : 30), hi = hor + (small ? 14 : 24), dN = 150;
+  const dH = 25, mid = small ? mix(hi, H, .31) : mix(hi, H, .42), steps = STEPS.map((_, i) => {
+    const side = (i - HERE) % 2 ? 1 : -1, back = (HERE - i) / max(HERE, 1), on = (i - HERE) / max(N - 1 - HERE, 1);
+    return i <= HERE ? { sx: c + side * amp * (1 + .1 * back), sy: mix(mid, lo, pow(back, .9)), d: dH * pow(.56, back) } : { sx: c + side * amp * (1 - .55 * on), sy: hi + (mid - hi) * pow(1 - on, 1.35), d: dH * pow(dN / dH, pow(on, .9)) };
+  });
+  return { f: small ? 820 : 1080, cx: c, hor, cam: 9, near: 5, end: 165, peak: small ? 26 : 32, stop: dN, most: small ? 28 : 50, clear: 26, fog: 200, low: 1, sky: hor, moon, trees: small ? 1500 : 2400, seed: 11, least: small ? 10.5 : 13, steps,
+    knots: [{ sx: c - (HERE % 2 ? 1 : -1) * amp * 1.2, sy: H * 1.14, d: 8 }, ...steps, { sx: moon.x, sy: hi - 9, d: 205 }], across: false,
+    keep: small && !tab ? (x, y, p) => p > 110 && x > W * .12 && x < W * .9 : (x, y, p) => x < W * .43 && y > H * .42 && p > 90 || abs(x - moon.x) < moon.r * 1.3 && y < hor + 40 && y - p < hor - 34,
+    shade: small && !tab ? (x, y) => ease(H * .74, H * .88, y) * .84 : (x, y) => (1 - ease(W * .24, W * .54, x)) * ease(H * .16, H * .4, y) * .84,
+    fade: y => ease(small && !tab ? H * .86 : H * .84, H, y) };
+};
+const long = (W, H, small) => {
+  const pad = small ? 92 : max(110, W * .112), steps = STEPS.map((_, i) => { const t = i / (N - 1); return { sx: pad + (W - 2 * pad) * t, sy: H * (.69 - .17 * t + sin(i * 2.1 + .6) * .026), d: 30 + sin(i * 1.7) * 3 }; });
+  return { f: small ? 760 : 940, cx: W / 2, hor: H * .4, cam: 9, near: 7, end: 120, peak: 17, stop: 1e9, most: 99, clear: 34, fog: 120, low: 2, sky: H * .36, moon: { x: W * .52, y: 0, r: 0, me: .5, him: ALONE ? 0 : .5 }, trees: small ? 1500 : 2400, seed: 23, least: 1, steps, across: true,
+    knots: [{ sx: -60, sy: H * .72, d: 27 }, ...steps, { sx: W + 60, sy: H * .47, d: 36 }], keep: none, shade: (x, y) => ease(H * .6, H * .76, y) * .62,
+    fade: y => max(1 - ease(0, H * .4, y), ease(H * .8, H, y)) };
+};
+
+/* ---------- put the course on the land ---------- */
+const lands = {}; let picked = HERE;
+const say = (s, i) => `${i + 1}. ${s.name}: ` + (s.done === s.of ? `all ${s.of} activities done.` : i === HERE ? `${s.of} activities. ${DONE ? '1 done, 1 to go.' : 'Next is Counting with for.'}` : `${s.of} activities, none done yet.`);
+function build(el, view) {
+  const L = makeLand(el, view), { o } = L; el.querySelectorAll('.stone, .place, .tag').forEach(n => n.remove());
+  const key = i => o.across ? (o.steps[i].sx - o.cx) * o.steps[i].d / o.f : log(o.steps[i].d), sp = L.W < 1000 && innerWidth <= 1239 ? 32 : 42;
+  L.lamps = STEPS.map((s, i) => Array.from({ length: s.of }, (_, j) => {
+    let p; if (o.across) { const sx = o.steps[i].sx + (j - (s.of - 1) / 2) * sp; let x = key(i), z = o.steps[i].d; for (let n = 4; n--;) { z = L.center(x)[1] + L.half(z) + .5; x = (sx - o.cx) * z / o.f; } p = L.put(x, z); }
+    else { const side = j % 2 ? 1 : -1, row = floor(j / 2), [x, z] = L.center(key(i) + (row - (Math.ceil(s.of / 2) - 1) / 2) * .17 + (j % 2) * .03), e = max(1, o.least * z / o.f); p = L.put(x + side * (L.half(z) + .55) * (innerWidth <= 1239 ? .74 : 1) * mix(1, e, .7), z); p.side = -side; }
+    return { ...p, lit: j < s.done, step: i };
+  }));
+  // people: Sofia just before the next lamp, Leo a little way on
+  const me = L.center(o.across ? key(HERE) - 1.55 : HERE ? mix(key(HERE), key(HERE - 1), innerWidth <= 1239 ? .6 : .47) : key(0) - .14), leoKey = mix(key(HERE), key(min(HERE + 1, N - 1)), o.across ? .44 : innerWidth <= 1239 ? .6 : .46), him = L.center(leoKey);
+  L.me = L.put(...me); L.leo = L.put(...him); if (o.across) { L.me.s *= .94; L.leo.s *= .94; }
+  const carried = p => ({ ...p, sx: p.sx + .6 * p.s, x: p.x + .6, r: 1.1 });
+  const all = L.lamps.flat(), lit = all.filter(l => l.lit), tmp = document.createElement('canvas');
+  L.light(tmp, lit, WARM, 1.25); const b = L.base.getContext('2d'); b.drawImage(tmp, 0, 0, L.base.width, L.base.height);
+  setTimeout(() => { const ca = el.querySelector('.carry'); L.light(ca, [carried(L.me)], AP, 1.5); if (!ALONE) { L.light(tmp, [carried(L.leo)], GR, 1.35); const g = ca.getContext('2d'); g.globalCompositeOperation = 'lighter'; g.drawImage(tmp, 0, 0); } L.light(el.querySelector('.kindle'), [L.next], WARM, 1.5); });
+  L.next = all.find(l => !l.lit);
+  // crisp layer
+  const draw = L.draw = burning => {
+    const cv = el.querySelector('.things'), r = min(devicePixelRatio || 1, 2); cv.width = L.W * r; cv.height = L.H * r; const g = cv.getContext('2d'); g.scale(r, r); L.stars(g);
+    [...all.map(l => [l.z, () => lamp(g, l, l.lit || burning && l === L.next ? 'lit' : l.step === picked && picked !== HERE ? 'pale' : 'dark')]), [L.me.z, () => walker(g, L.me, SOFIA)], ...ALONE ? [] : [[L.leo.z, () => walker(g, L.leo, LEO)]]].sort((a, b) => b[0] - a[0]).forEach(x => x[1]());
+  }; draw(false);
+  const tag = (p, t, c = '') => { const n = Object.assign(document.createElement('span'), { className: 'tag ' + c, textContent: t }); n.style.cssText = `left:${p.sx}px;top:${p.sy - p.s * 2.250 - 30}px`; n.setAttribute('aria-hidden', 'true'); el.append(n); };
+  tag(L.me, 'You'); ALONE || tag(L.leo, 'Leo', 'him');
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button'), ls = L.lamps[i], cxs = ls.reduce((a, l) => a + l.sx, 0) / ls.length, low = max(...ls.map(l => l.sy)); b.type = 'button'; b.dataset.step = i;
+    if (o.across) {
+      const w = min(190, (L.W - 40) / N - 6), t = min(...ls.map(l => l.sy - l.s * 2.3)); b.className = 'place'; b.style.cssText = `left:${cxs - w / 2}px;width:${w}px;top:${t}px;height:${low - t + 92 + (w < 150 ? 20 : 0)}px`;
+      b.innerHTML = `<span class="n"></span> <span class="c">${s.done} of ${s.of} done</span>`; b.firstChild.textContent = `${i + 1} ${s.name}`; b.style.justifyContent = 'flex-start'; b.style.paddingTop = `${low - t + 30}px`;
+    } else { b.className = 'stone'; const by = [...ls].sort((a, b) => a.sx - b.sx), l = by[0].sx - by[0].s * .1, r = by.at(-1).sx + by.at(-1).s * .1, left = (i - HERE) % 2 === 0 && l > 34, foot = (left ? by[0] : by.at(-1)).sy; b.style.cssText = (left ? `right:${L.W - l + 4}px;flex-direction:row-reverse` : `left:${min(r + 6, L.W - 40)}px`) + `;top:${foot - 29}px`; b.innerHTML = `<span>${i + 1}</span><em></em>`; b.lastChild.textContent = `${s.name}\n${s.done} of ${s.of} done`; b.setAttribute('aria-label', `Step ${i + 1}, ${s.name}, ${s.done} of ${s.of} done`); }
+    b.onclick = () => { choose(i); if (!o.across) $('#caption').textContent = say(s, i); if (o.across && L.W > innerWidth) $('#reach').scrollTo({ left: o.steps[i].sx - innerWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; el.append(b);
+  });
+  return L;
+}
+function choose(i) {
+  picked = i; document.querySelectorAll('[data-step]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === i)); $('#inside').textContent = say(STEPS[i], i);
+  for (const L of Object.values(lands)) { L.draw(false); const cv = L.el.querySelector('.picked'); cv.classList.remove('on'); clearTimeout(L.wait); L.wait = setTimeout(() => { L.light(cv, L.lamps[i], PALE, i === HERE ? .8 : 1.5); cv.classList.add('on'); }, 90); }
+}
+function kindle(on) { for (const L of Object.values(lands)) { L.el.querySelector('.kindle').classList.toggle('on', on); L.draw(on); } }
+
+/* ---------- the moon: one glass band for each day of the week's goal. Hers on the left, his on the right ---------- */
+const VS = `#version 300 es
+in vec3 aP;in vec3 aN;in vec2 aQ;uniform mat4 uM;uniform vec3 uCam;out vec3 P,N;out vec2 Q;
+void main(){vec4 w=uM*vec4(aP,1.);P=w.xyz;N=mat3(uM)*aN;Q=aQ;float e=uCam.x-P.z;gl_Position=vec4(P.xy*uCam.y,(e-uCam.x)*.3*e,e);}`;
+const FS = `#version 300 es
+precision highp float;in vec3 P,N;in vec2 Q;uniform vec3 uDeep,uMain,uHi,uOther,uCam,uL,uL2;uniform float uLit,uSel,uGlow,uT;out vec4 o;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 n=normalize(N),v=normalize(vec3(0,0,uCam.x)-P);float nv=max(dot(n,v),0.),f=pow(1.-nv,2.2);
+vec3 kl=normalize(vec3(-.5,.9,.75));float key=max(dot(n,kl),0.);
+vec3 a=uL-P;float d=length(a),core=max(dot(n,a/d),0.)/(.25+d*d*.9);
+vec3 b=uL2-P;float d2=length(b),cross=max(dot(n,b/d2),0.)/(.3+d2*d2);
+float sp=pow(max(dot(n,normalize(kl+v)),0.),22.),edge=smoothstep(.62,1.,Q.x),wave=.5+.5*sin(P.y*2.2+P.x*1.6+uT*.5),low=smoothstep(-1.2,1.1,P.y+P.z*.6);
+vec3 c=uDeep*(.30+.55*key*low)+uMain*(.14+.42*key*key*low+.20*edge+.14*wave*key)+uMain*core*1.1+uHi*(core*core*.75+sp*.10+f*.12)+uMain*f*.55+uOther*cross*.34;
+c*=1.+uSel*.28;c=1.-exp(-c*1.6);
+float l=dot(c,vec3(.3,.6,.1)),s=floor(l*7.+.5+(h(floor(gl_FragCoord.xy*.5))-.5)*.5)/7.;c*=mix(1.,s/max(l,.05),.16);
+c=mix(c,vec3(.17,.31,.38),smoothstep(-.1,-1.5,P.y)*.18);
+float rim=smoothstep(.80,.97,Q.x);vec3 g=mix(uMain,uHi,.38);float ga=.030+.15*f+rim*.16*(1.+uGlow*2.1),fill=clamp(uLit,0.,1.);
+o=vec4(mix(g*ga,c,fill),mix(ga*.95,1.,fill));}`;
+const rot = (x, y, z) => { const [a, b, c, d, e, f] = [Math.cos(x), sin(x), Math.cos(y), sin(y), Math.cos(z), sin(z)], mul = (p, q) => p.map((_, i) => [0, 1, 2].map(j => p[i][0] * q[0][j] + p[i][1] * q[1][j] + p[i][2] * q[2][j]));
+  return mul([[e, -f, 0], [f, e, 0], [0, 0, 1]], mul([[1, 0, 0], [0, a, -b], [0, b, a]], [[c, 0, d], [0, 1, 0], [-d, 0, c]])); };
+const turn = (R, v) => R.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+const ME = { deep: [.60, .17, .08], main: [1, .50, .23], hi: [1, .86, .67] }, HIM = { deep: [.03, .25, .18], main: [.15, .66, .43], hi: [.80, 1, .88] };
+const ARC = 1.75, DIST = 5, FOV = 3.2;
+function band(s, R, wid, T, tilt) {                                             // a closed strip: rings of its cross-section, swept along an arc
+  const A = rot(tilt, 0, 0), ne = 5, L = 52, C = 28, n = C + 1, pos = [], q = [], idx = [];
+  for (let i = 0; i <= L; i++) { const a = sin((i / L - .5) * PI), w = pow(max(0, 1 - pow(abs(a), ne)), 1 / ne);
+    for (let j = 0; j <= C; j++) { const u = j / C * 6.28319, c = Math.cos(u), sn = sin(u), b = w * c, th = a * ARC, ps = -b * wid, r = R + T * Math.sign(sn) * pow(abs(sn), .75) * pow(w, .7);
+      pos.push(...turn(A, [-Math.cos(th) * Math.cos(ps) * r * s, sin(th) * Math.cos(ps) * r, sin(ps) * r * s])); q.push(pow(pow(abs(a), ne) + pow(abs(b), ne), 1 / ne), 0); } }
+  for (let i = 0; i < L; i++) for (let j = 0; j < C; j++) { const a = i * n + j; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+  const N = new Float32Array(pos.length);
+  for (let i = 0; i < idx.length; i += 3) { const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2], m = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    for (const x of [a, b, c]) for (let k = 0; k < 3; k++) N[x + k] += m[k]; }
+  for (let i = 0; i <= L; i++) for (let k = 0; k < 3; k++) { const a = i * n * 3 + k, b = (i * n + C) * 3 + k; N[a] = N[b] = N[a] + N[b]; }
+  for (const i of [0, L]) for (let k = 0; k < 3; k++) { let s = 0; for (let j = 0; j <= C; j++) s += N[(i * n + j) * 3 + k]; for (let j = 0; j <= C; j++) N[(i * n + j) * 3 + k] = s; }
+  return { pos: new Float32Array(pos), nor: N, q: new Float32Array(q), idx: new Uint16Array(idx), L, C };
+}
+const bands = [[ME, 1, MINE], ...ALONE ? [] : [[HIM, -1, HIS]]].flatMap(([c, s, days]) => Array.from({ length: GOAL }, (_, k) => {
+  const many = GOAL > 3, R = 1.15 - k * (many ? .74 / (GOAL - 1) : .29), tilt = s * (.5 + k * (many ? .62 / (GOAL - 1) : .22)), open = s > 0 && k === days.length && !days.includes(TODAY), day = days[k] ?? (open ? TODAY : null);
+  return { c, s, k, R, tilt, day, open, goal: k < days.length ? 1 : 0, mesh: band(s, R, many ? .17 : .34, many ? .034 : .05, tilt), lit: 0, sel: 0, out: 0, glow: open ? 1 : -.45 };
+}));
+let yaw = 0, apart = .2, day = TODAY, preview = 0;
+const pose = () => rot(.15, .35 + yaw, .2), shift = p => -p.s * (apart + p.out * .03), swell = p => p.c === ME ? [[-.15, 0, .1], [.3, 0, 0]] : [[DONE ? .1 : .15, 0, DONE ? -.75 : .1], [-.3, 0, 0]];
+function glass(cv) {
+  const gl = Q.has('nogl') ? null : cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return null;
+  const pr = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
+  const U = {}; for (const k of ['uM', 'uCam', 'uDeep', 'uMain', 'uHi', 'uOther', 'uL', 'uL2', 'uLit', 'uSel', 'uGlow', 'uT']) U[k] = gl.getUniformLocation(pr, k);
+  for (const p of bands) { p.vao = gl.createVertexArray(); gl.bindVertexArray(p.vao);
+    for (const [n, a, s] of [['aP', p.mesh.pos, 3], ['aN', p.mesh.nor, 3], ['aQ', p.mesh.q, 2]]) { const l = gl.getAttribLocation(pr, n); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 0, 0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.mesh.idx, gl.STATIC_DRAW); }
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform3f(U.uCam, DIST, FOV, 0);
+  return t => {
+    const r = min(max(devicePixelRatio || 1, 1.5), 2), w = Math.round(cv.clientWidth * r); if (!w) return; if (cv.width !== w) cv.width = cv.height = w;
+    gl.viewport(0, 0, w, w); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(U.uT, t); const R = pose();
+    const one = p => { const o = turn(R, [shift(p), 0, 0]), [l, l2] = swell(p); gl.bindVertexArray(p.vao); gl.uniformMatrix4fv(U.uM, false, [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, ...o, 1]);
+      gl.uniform3fv(U.uDeep, p.c.deep); gl.uniform3fv(U.uMain, p.c.main); gl.uniform3fv(U.uHi, p.c.hi); gl.uniform3fv(U.uOther, ALONE ? [0, 0, 0] : p.c === ME ? HIM.main : ME.main); gl.uniform3fv(U.uL, turn(R, l)); gl.uniform3fv(U.uL2, turn(R, l2));
+      gl.uniform1f(U.uLit, p.lit); gl.uniform1f(U.uSel, p.sel); gl.uniform1f(U.uGlow, p.glow); gl.drawElements(gl.TRIANGLES, p.mesh.idx.length, gl.UNSIGNED_SHORT, 0); };
+    gl.enable(gl.BLEND); gl.depthMask(true); bands.filter(p => p.goal && p.lit > .02).forEach(one);          // hers first: her bands stand in front
+    gl.depthMask(false); bands.filter(p => !p.goal || p.lit <= .02).sort((a, b) => a.R - b.R).forEach(p => { gl.cullFace(gl.FRONT); one(p); gl.cullFace(gl.BACK); one(p); }); gl.depthMask(true);
+  };
+}
+function drawn(cv) {                                                            // the same bands without WebGL: facets painted from back to front
+  const g = cv.getContext('2d'), unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], kl = unit([-.5, .9, .75]);
+  return () => {
+    const r = min(devicePixelRatio || 1, 2), w = cv.width = cv.height = Math.round(cv.clientWidth * r), R = pose(), faces = []; g.lineJoin = 'round';
+    for (const p of bands) { const { pos, nor, q, L, C } = p.mesh, o = turn(R, [shift(p), 0, 0]), n = C + 1, li = swell(p).map(v => turn(R, v)), V = [], F = [];
+      for (let i = 0; i < pos.length; i += 3) { const v = turn(R, [pos[i], pos[i + 1], pos[i + 2]]); V.push([v[0] + o[0], v[1] + o[1], v[2] + o[2]]); F.push(unit(turn(R, [nor[i], nor[i + 1], nor[i + 2]]))); }
+      for (let i = 0; i < L; i++) for (let j = 0; j < C; j++) { const a = i * n + j, P = V[a], N = F[a], v = unit([-P[0], -P[1], DIST - P[2]]), nv = dot(N, v); if (nv < -.12 && p.lit > .9) continue;
+        const f = pow(1 - max(0, abs(nv)), 2.2), key = max(0, dot(N, kl)), to = (l, k, m) => { const d = l.map((x, h) => x - P[h]), D = Math.hypot(...d); return max(0, dot(N, d) / D) / (k + D * D * m); }, core = to(li[0], .25, .9), cross = ALONE ? 0 : to(li[1], .3, 1), e = ease(.62, 1, q[a * 2]), low = ease(-1.2, 1.1, P[1] + P[2] * .6), rim = ease(.8, .97, q[a * 2]), other = p.c === ME ? HIM : ME;
+        const col = [0, 1, 2].map(h => 255 * mix(1 - exp(-1.6 * (1 + p.sel * .28) * (p.c.deep[h] * (.3 + .55 * key * low) + p.c.main[h] * (.17 + .42 * key * key * low + .2 * e + core * 1.1 + f * .42) + p.c.hi[h] * (core * core * .55 + f * .12) + other.main[h] * cross * .34)), [.17, .31, .38][h], (1 - ease(-1.5, -.1, P[1])) * .18));
+        const alpha = mix(.03 + .15 * f + rim * .16 * (1 + p.glow * 2.1), 1, p.lit), at = k => { const v = V[k], e = w / 2 * FOV / (DIST - v[2]); return [w / 2 + v[0] * e, w / 2 - v[1] * e]; };
+        faces.push([P[2], p.lit > .5 ? `rgb(${col.map(floor)})` : `rgba(${p.c.main.map((m, h) => floor(255 * mix(m, p.c.hi[h], .38)))},${alpha.toFixed(3)})`, [at(a), at(a + 1), at(a + n + 1), at(a + n)], p.lit > .5]); } }
+    for (const [, c, p, solid] of faces.sort((a, b) => a[0] - b[0])) { g.fillStyle = g.strokeStyle = c; g.beginPath(); p.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](...v)); g.closePath(); g.fill(); if (solid) { g.lineWidth = 1.2; g.stroke(); } }
+  };
+}
+
+/* names of the days, tied to their bands like the lines on a star chart */
+const marks = bands.filter(p => p.day != null).map(p => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', tabIndex: -1, textContent: p.open ? 'Today' : DAYS[p.day] }), svg = $('#marks svg'), l = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'line')), c = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'circle'));
+  b.dataset.who = p.s > 0 ? 'me' : 'him'; if (p.s < 0) b.className = 'him'; c.setAttribute('r', 2.4); b.onclick = () => pickDay(p.day, true); $('#marks').append(b); return { p, b, l, c };
+});
+function tie() {
+  const w = $('#marks').clientWidth, R = pose(), u = w / 2.72;
+  for (const { p, b, l, c } of marks) { const n = marks.filter(m => m.p.s === p.s).length, gap = n > 4 ? 28 : max(30, u * .34), y0 = w / 2 + (p.k - (n - 1) / 2) * gap - u * (p.s > 0 ? .05 : n > 1 ? 0 : .3), x0 = w / 2 - p.s * u * (p.s > 0 ? 1.27 : 1.2), th = p.s < 0 ? .3 : n > 4 ? .7 - p.k * .22 : [.42, .26, -.1][p.k] ?? 0;
+    const q = turn(rot(p.tilt, 0, 0), [-Math.cos(th) * p.R * p.s, sin(th) * p.R, 0]); q[0] += shift(p); const v = turn(R, q), e = w / 2 * FOV / (DIST - v[2]), x = w / 2 + v[0] * e, y = w / 2 - v[1] * e;
+    b.style.left = x0 + 'px'; b.style.top = y0 + 'px'; for (const [k, val] of [['x1', x0 + p.s * 3], ['y1', y0], ['x2', x], ['y2', y]]) l.setAttribute(k, val.toFixed(1)); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); }
+}
+
+/* movement: the days light up in the order they happened, then a slow turn */
+const calm = matchMedia('(prefers-reduced-motion: reduce)'); let moon, t0 = null, last = 0, run = 0, seen = true, slow = 0;
+function settle(k, now) {
+  const any = bands.some(b => b.day === day && b.goal); apart = mix(apart, DONE && now > 1.3 ? .03 : .2, k * .5);
+  for (const p of bands) { const on = p.day === day && p.goal, goal = p.goal ? +(now > p.day * .14 + .15) : p.open && preview ? .86 : 0;
+    p.lit = mix(p.lit, goal, k); if (abs(p.lit - goal) < .01) p.lit = goal; p.sel = mix(p.sel, on ? .9 : any && p.goal ? -1.5 : DONE ? .12 : 0, k); p.out = mix(p.out, on && !DONE ? 1 : 0, k); p.glow = mix(p.glow, p.open ? (day === TODAY || preview ? 2 : 1) : -.45, k); }
+}
+function frame(ms) { run = 0; t0 ??= ms; const t = (ms - t0) / 1000, gone = last ? ms - last : 16, dt = min(.2, gone / 1000); last = ms; slow = gone > 70 && gone < 900 ? slow + 1 : 0; if (slow > 7) return still();   // a device that cannot keep up gets the still moon
+  yaw = sin(t * .32) * .11; settle(1 - exp(-dt * 6), t); moon(t); tie(); wake(); }
+function still() { yaw = 0; if (DONE) apart = .03; settle(1, 99); if (DONE) apart = .03; moon(0); tie(); }
+function wake() { if (!moon) return; if (calm.matches || !moon.gl || slow > 7) return still(); if (!run && !document.hidden && seen) run = requestAnimationFrame(frame); }
+function moonRise() { const cv = $('#moon canvas'), g = glass(cv); moon = g || drawn(cv); moon.gl = !!g; if (!g) still(); else if (calm.matches) still(); else { settle(0, 0); moon(0); tie(); wake(); }
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; wake(); }).observe($('#moon')); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', wake); }
+
+/* ---------- words and lists ---------- */
+const names = d => [MINE.includes(d) && 'Sofia', HIS.includes(d) && 'Leo'].filter(Boolean);
+const told = d => { const n = names(d); return n.length ? `${LONG[d]}: ${n.join(' and ')} practised.` : d === TODAY ? (DONE ? 'Today is yours.' : 'Today is still open.') : d > TODAY ? `${LONG[d]}: still to come.` : `${LONG[d]}: nobody practised.`; };
+function pickDay(d, near) { day = d; document.querySelectorAll('.day').forEach((b, i) => b.setAttribute('aria-pressed', i === d)); marks.forEach(m => m.b.classList.toggle('on', m.p.day === d && m.p.goal > 0)); $('#said').textContent = told(d); if (near) $('#caption').textContent = told(d); wake(); }
+const HALF_ME = 'M11 2A10 10 0 0 0 11 22A13 13 0 0 1 11 2z', HALF_HIM = 'M13 2A10 10 0 0 1 13 22A13 13 0 0 0 13 2z';
+$('#days').innerHTML = DAYS.map((d, i) => { const n = names(i), open = i === TODAY && !n.length;
+  return `<li><button class="day" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">${n.includes('Sofia') ? `<path d="${HALF_ME}" fill="var(--you)"/>` : ''}${n.includes('Leo') ? `<path d="${HALF_HIM}" fill="var(--buddy)"/>` : ''}${n.length ? '' : open ? `<path d="${HALF_ME}" fill="none" stroke="var(--you)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>` : '<circle cx="5" cy="12" r="1.8" fill="var(--paper-2)" opacity=".6"/>'}</svg>${d} <b class="${n.length > 1 || open ? '' : n[0] === 'Leo' ? 'him' : 'you'}">${n.length > 1 ? 'Both' : n[0] || (open ? 'Today' : '')}</b></button></li>`; }).join('');
+document.querySelectorAll('.day').forEach((b, i) => b.onclick = () => pickDay(i));
+const left = GOAL - MINE.length; $('#h1').textContent = left > 0 ? `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][left]} more this week, Sofia.` : "That's your week, Sofia.";
+$('#support').textContent = `You've done ${MINE.length} of ${GOAL}.` + (ALONE ? '' : ` Leo has done ${HIS.length} of ${GOAL}.`);
+$('#moon').setAttribute('aria-label', `A moon made of glass bands, one for each time you planned to practise. ${$('#support').textContent}`);
+if (ALONE) $('#leo').innerHTML = '<header><h2 id="leoName">Room for one more</h2></header><p class="ask">A buddy lights the other half of this moon.</p><a class="link" href="#buddies">Find a buddy</a>';
+if (DONE) { $('#goText').textContent = 'Keep going: Repeating things'; $('#where').innerHTML = '<span>1 activity left in this step</span><span>Programming, step 3 of 6</span>'; }
+
+/* skills: a lamp stands where she is now, a dark one where she was 30 days ago */
+$('#skills').innerHTML = SKILLS.map(([n, now, was]) => `<li><div class="road" style="--was:${was}"><canvas aria-hidden="true"></canvas><small><span class="sr">30 days ago </span>${was}</small></div><p class="pct">${now}<span>%</span></p><h4>${n}</h4></li>`).join('');
+$('#later').innerHTML = LATER.map(n => `<li class="later"><canvas aria-hidden="true"></canvas><h4>${n}</h4><p>Not enough practice yet</p></li>`).join('');
+const paint = cv => { const r = min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight, g = cv.getContext('2d'); cv.width = w * r; cv.height = h * r; g.scale(r, r); return [g, w, h]; };
+function roads() {
+  document.querySelectorAll('.road canvas').forEach((cv, k) => {
+    const [g, W, h] = paint(cv), w = W - 160, [, now, was] = SKILLS[k]; g.translate(80, 0); const x1 = w * now / 100, x0 = w * was / 100, up = x => h - 30 + sin(x / w * 5 + k * 2) * 5, s = 34;
+    const road = (a, b, fill) => { g.fillStyle = fill; g.beginPath(); for (let x = a; x <= b; x += 6) g.lineTo(x, up(x) - 3.5 - noise(x * .08, k * 9) * 2.5); for (let x = b; x >= a; x -= 6) g.lineTo(x, up(x) + 4 + noise(x * .07, k * 9 + 4) * 3.5); g.fill(); };
+    road(0, w, 'rgba(112,140,150,.26)');
+    const c = g.createLinearGradient(0, 0, x1, 0); c.addColorStop(0, 'rgba(200,128,86,.5)'); c.addColorStop(was / now, 'rgba(226,148,92,.72)'); c.addColorStop(1, '#ffcf86'); road(0, x1, c);
+    g.save(); g.translate(x1, up(x1)); g.scale(1, .2); const p = g.createRadialGradient(0, 0, 0, 0, 0, 118); p.addColorStop(0, 'rgba(255,196,107,.5)'); p.addColorStop(.4, 'rgba(255,186,92,.2)'); p.addColorStop(1, 'rgba(255,186,92,0)'); g.fillStyle = p; g.fillRect(-120, -120, 240, 240); g.restore();
+    lamp(g, { sx: x0, sy: up(x0) - 2, s: s * .74, side: -1 }, 'dark'); lamp(g, { sx: x1, sy: up(x1) - 2, s: s, side: -1 }, 'lit');
+  });
+  document.querySelectorAll('.later canvas').forEach(cv => { const [g, , h] = paint(cv); lamp(g, { sx: 20, sy: h - 6, s: 29, side: -1 }, 'dark'); });
+  document.querySelectorAll('[data-key]').forEach(cv => { const [g] = paint(cv); lamp(g, { sx: 50, sy: 69, s: 16, side: -1 }, cv.dataset.key); });
+}
+
+/* ---------- start ---------- */
+let lastW = 0, wait;
+{ const c = Object.assign(document.createElement('canvas'), { width: 160, height: 160 }), g = c.getContext('2d'), im = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = rnd() > .5 ? 255 : 0; im.data.set([v, v, v, 1 + rnd() * 7], i * 4); } g.putImageData(im, 0, 0); document.querySelectorAll('.grain').forEach(n => n.style.backgroundImage = `url(${c.toDataURL()})`); }
+function start() {
+  if (innerWidth === lastW) return; lastW = innerWidth; const small = innerWidth <= 1239, hero = $('#hero'), leo = $('#leo'), week = $('#week'), ana = $('#ana');
+  if (small) { hero.after(leo); leo.after(week); week.after(ana); } else { $('#copy').append(ana, week); hero.append(leo); }
+  $('#long').style.width = small ? max(innerWidth, N * 158 + 20) + 'px' : '';
+  hero.view = paintSky(hero, walk); if (!moon) moonRise(); note('first');
+  setTimeout(() => { lands.hero = build(hero, walk); hero.classList.add('ready'); choose(picked); note('whole'); });
+  setTimeout(() => { roads(); lands.long = build($('#long'), long); $('#long').classList.add('ready'); $('#reach').scrollLeft = lands.long.me.sx - innerWidth / 2 + 20; choose(picked); }, 60);
+}
+pickDay(day);
+const go = $('#go'), show = on => { kindle(on); preview = +(on && !DONE); if (!DONE) $('#said').textContent = on ? `Finish this and today lights up: ${MINE.length + 1} of ${GOAL}.` : told(day); wake(); };
+for (const e of ['pointerenter', 'focus']) go.addEventListener(e, () => show(true)); for (const e of ['pointerleave', 'blur']) go.addEventListener(e, () => show(false));
+document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]') && !e.target.closest('.skip')) e.preventDefault(); });
+addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { start(); wake(); }, 160); });
+const T0 = performance.now(), note = k => document.documentElement.dataset[k] = `${Math.round(performance.now() - T0)} (${Math.round(performance.now())} since navigation)`;
+start();
+</script>
+</body>
+</html>

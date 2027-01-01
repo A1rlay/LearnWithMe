@@ -37,7 +37,7 @@ export default async function QMSessionsPage({ searchParams }: Props) {
             href={`/admin/question-maker/sessions?topicId=${t.id}`}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
               t.id === topicId
-                ? "bg-accent text-fg"
+                ? "bg-accent text-on-accent"
                 : "border border-line-strong text-muted hover:border-fg hover:text-fg"
             }`}
           >
@@ -57,9 +57,10 @@ export default async function QMSessionsPage({ searchParams }: Props) {
       ) : (
         <div className="flex flex-col gap-3">
           {sessions.map((session, idx) => {
-            const total = session.answers.length;
+            const scored = session.answers.filter((a) => a.question.type !== "FLASHCARD");
+            const total = scored.length;
             const correct = session.answers.filter((a) => a.isCorrect === true).length;
-            const pending = session.answers.filter((a) => a.isCorrect === null).length;
+            const pending = scored.filter((a) => a.isCorrect === null).length;
 
             return (
               <Link

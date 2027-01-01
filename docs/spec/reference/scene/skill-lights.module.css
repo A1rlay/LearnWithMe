@@ -1,0 +1,25 @@
+/* Skills as on the home: how far the light reaches now, and where it reached 30 days ago. */
+.key { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 16px; color: var(--lwm-muted); }
+.key span { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.key canvas { width: 90px; height: 90px; margin: -36px -34px -20px -30px; }
+.lights { overflow-x: clip; margin: 0 -20px; padding: 0 20px; }
+.skill { position: relative; display: grid; grid-template-columns: 1fr 74px; column-gap: 16px; align-items: end; padding-top: 24px; }
+.skill + .skill { margin-top: 20px; }
+.name { font-size: 19px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
+.name span { margin-left: 6px; font-size: 15px; font-weight: 400; color: var(--lwm-muted); white-space: nowrap; }
+.skill .name { position: absolute; z-index: 1; left: 0; top: 0; }
+.road { position: relative; height: 118px; }
+.road canvas { position: absolute; left: -80px; top: -60px; width: calc(100% + 160px); height: calc(100% + 60px); pointer-events: none; }
+.road small { position: absolute; bottom: 0; left: calc(var(--was) * 1%); translate: -50% 0; font-size: 14px; line-height: 1; color: var(--lwm-muted); font-variant-numeric: tabular-nums; }
+.pct { padding-bottom: 18px; font-size: 32px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pct span { font-size: 20px; letter-spacing: 0; }
+.laters { display: grid; gap: 8px 32px; margin-top: 20px; }
+.later { position: relative; display: grid; align-content: center; min-height: 72px; padding-left: 40px; }
+.later canvas { position: absolute; left: 0; top: 0; width: 30px; height: 72px; }
+.later p { font-size: 16px; color: var(--lwm-muted); }
+@media (min-width: 700px) {
+  .skill { grid-template-columns: 1fr 104px; column-gap: 32px; }
+  .pct { font-size: 40px; }
+  .pct span { font-size: 24px; }
+  .laters { grid-template-columns: 1fr 1fr; }
+}

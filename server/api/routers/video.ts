@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { ANSWER_LIMIT_MESSAGE } from "@/lib/answer-limit";
+import { allowAnswer } from "@/server/data/answer-limits";
 import { getVideoLessonById, submitSingleAnswer } from "@/server/data/learning";
 import { getUserRole, isSubjectVisible, subjectIdOf } from "@/server/data/subjects";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
@@ -31,7 +33,11 @@ export const videoRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const subjectId = await subjectIdOf({ kind: "question", id: input.questionId });
-      const result = (await canSee(subjectId, ctx.session?.userId))
+      const visible = await canSee(subjectId, ctx.session?.userId);
+      if (visible && !(await allowAnswer("video", ctx.session?.userId ?? null))) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: ANSWER_LIMIT_MESSAGE });
+      }
+      const result = visible
         ? await submitSingleAnswer(input.questionId, input.optionId, ctx.session?.userId ?? null)
         : null;
 

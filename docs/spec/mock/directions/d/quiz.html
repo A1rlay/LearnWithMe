@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Counting with for · Learn with me</title>
+<meta name="description" content="Direction D, a quiz question in the night walk: a design sketch.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,wght@0..100,400..600&display=swap">
+<style>
+:root {
+  --ground: #0a141b; --paper: #f6eddd; --paper-2: #bfcacb; --line: rgb(206 222 226 / .2);
+  --you: #ffb685; --you-hi: #ffc9a3; --on-you: #2a1207;
+  --lantern: #ffc46b;           /* right: the lamp is lit */
+  --miss: #ff9f96;              /* not this one. Never green: green is her buddy */
+  --r-btn: 14px 14px 14px 4px; --r-s: 6px; --r-code: 10px;
+  --fast: 140ms; --base: 240ms; --out: cubic-bezier(.2, .7, .2, 1);
+  --col: min(700px, 100vw - 40px); --strip: 236px;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--ground); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; font: 400 17px/1.5 Commissioner, "Segoe UI", sans-serif; font-variation-settings: "FLAR" 100; color: var(--paper); overflow-x: clip; }
+::selection { background: var(--you); color: var(--on-you); }
+a, button { color: inherit; font: inherit; font-variation-settings: inherit; -webkit-tap-highlight-color: transparent; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+ul { list-style: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; border-radius: var(--r-s); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 9; background: var(--you); color: var(--on-you); padding: 12px 18px; border-radius: var(--r-s); }
+.skip:focus { top: 12px; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* the way: six lamps, one for each question */
+.way { position: relative; height: var(--strip); }
+.way canvas { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--strip) + 190px); pointer-events: none; }
+.bar { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px clamp(12px, 4vw, 60px); }
+.bar p { text-align: center; line-height: 1.3; font-size: 16px; }
+.bar p b { display: block; font-weight: 600; font-size: 17px; }
+.tool { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; font-weight: 600; text-decoration: none; border-radius: var(--r-s); transition: background-color var(--fast); }
+.tool:hover { background: rgb(246 237 221 / .1); }
+.tool:active { background: rgb(246 237 221 / .16); }
+.tool[aria-expanded=true] { color: var(--you); }
+.bar .tool:last-child { justify-self: end; } .bar .tool:first-child { justify-self: start; }
+
+main { position: relative; z-index: 1; width: var(--col); margin: 0 auto; padding: 22px 0 24px; }
+h1 { font-size: 36px; line-height: 1.14; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; }
+pre { margin-top: 20px; padding: 16px 20px; border-radius: var(--r-code); background: rgb(4 9 13 / .55); font: 500 18px/1.55 "Iosevka", "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; overflow-x: auto; }
+pre i { font-style: normal; color: var(--you-hi); }
+.answers { margin-top: 22px; display: grid; gap: 10px; }
+.answer { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 62px; padding: 10px 20px 11px 18px; border-radius: var(--r-btn); background: linear-gradient(180deg, #1c2d37, #182731); box-shadow: inset 0 1px 0 rgb(214 232 238 / .13), 0 2px 0 #070e13, 0 8px 18px -10px rgb(3 8 12 / .8); font-size: 20px; line-height: 1.25; font-weight: 500; font-variant-numeric: tabular-nums; transition: transform var(--fast) var(--out), color var(--fast); }
+.answer::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 201 163 / .1); opacity: 0; transition: opacity var(--fast); }
+.answer:hover::before, .answer:focus-visible::before { opacity: 1; }
+.answer:active { transform: translateY(2px); }
+.answer:focus-visible { border-radius: var(--r-btn); }
+.answer .ring { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8fa3ab; flex: none; display: grid; place-items: center; }
+.answer:hover .ring { border-color: var(--you); }
+.answer .ring svg { width: 15px; height: 15px; stroke-width: 3; display: none; }
+.answer .tell { margin-left: auto; font-size: 16px; font-weight: 600; }
+.done .answer { cursor: default; } .done .answer:active { transform: none; } .done .answer::before { opacity: 0; }
+.done .answer:not(.right, .miss) { color: var(--paper-2); background: #121f28; box-shadow: none; } .done .answer .ring { border-color: #6d818a; }
+.done .right { background: linear-gradient(180deg, #4a3a22, #3a2f20); box-shadow: inset 0 0 0 2px var(--lantern), 0 0 34px -6px rgb(255 196 107 / .45); }
+.done .right .ring { background: var(--lantern); border-color: var(--lantern); color: #2a1a05; }
+.done .right .tell { color: var(--lantern); }
+.done .miss { box-shadow: inset 0 0 0 2px var(--miss); background: #2a2227; }
+.done .miss .ring { border-color: var(--miss); color: var(--miss); } .done .miss .tell { color: var(--miss); }
+.done :is(.right, .miss) .ring svg { display: block; }
+
+.foot { position: sticky; bottom: 0; z-index: 3; background: linear-gradient(180deg, rgb(10 20 27 / 0), rgb(10 20 27 / .86) 16%, var(--ground) 34%); padding: 30px 0 max(26px, env(safe-area-inset-bottom)); }
+.foot > div { width: var(--col); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 64px; }
+.say { flex: 1; line-height: 1.4; } .say b { display: block; font-size: 20px; line-height: 1.3; font-weight: 600; }
+.say .ok { color: var(--lantern); } .say .no { color: var(--miss); }
+.btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 60px; min-width: 168px; padding: 8px 24px; background: var(--you); color: var(--on-you); border-radius: var(--r-btn); font-size: 20px; font-weight: 600; line-height: 1.2; transition: background-color var(--fast), transform var(--fast) var(--out); }
+.btn svg { stroke-width: 2.2; transition: transform var(--base) var(--out); }
+.btn:hover { background: var(--you-hi); } .btn:hover svg { transform: translateX(4px); }
+.btn:active { transform: translateY(1px); background: #f0a06c; }
+.btn:focus-visible { border-radius: var(--r-btn); }
+.btn[aria-disabled=true] { background: #263640; color: #b6c3c7; cursor: default; transform: none; } .btn[aria-disabled=true]:hover svg { transform: none; }
+
+@media (max-width: 699px) {
+  :root { --strip: 148px; }
+  .bar { padding: 6px 8px; } .bar p { font-size: 15px; } .bar p b { font-size: 16px; }
+  main { padding: 12px 0 8px; }
+  h1 { font-size: 27px; } pre { margin-top: 14px; padding: 11px 16px; font-size: 17px; }
+  .answers { margin-top: 14px; gap: 9px; } .answer { min-height: 56px; font-size: 19px; }
+  .foot { padding: 18px 0 max(18px, env(safe-area-inset-bottom)); }
+  .foot > div { flex-direction: column; align-items: stretch; gap: 10px; } .say { min-height: 72px; display: flex; flex-direction: column; justify-content: flex-end; } .say b { font-size: 18px; }
+  .btn { min-height: 58px; } .bar p b { white-space: nowrap; letter-spacing: -.01em; }
+}
+@media (max-width: 699px) and (min-height: 800px) { h1 { font-size: 29px; } .answers { gap: 10px; margin-top: 18px; } .answer { min-height: 62px; } pre { font-size: 18px; } }
+@media (max-width: 699px) and (max-height: 720px) { :root { --strip: 120px; } .tool { padding: 0 8px; } .say:empty { min-height: 0; } .say { min-height: 0; } .answer { min-height: 50px; } }
+@media (max-width: 359px) { .tool { padding: 0 6px; gap: 6px; } .bar { padding: 6px 4px; } }
+@media (max-height: 800px) and (min-width: 700px) { :root { --strip: 168px; } }
+@media (prefers-reduced-motion: reduce) { .btn, .answer, .btn svg { transition: background-color var(--fast); } .btn:hover svg, .answer:active { transform: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the question</a>
+<header class="way" id="way">
+  <canvas class="far" aria-hidden="true"></canvas><canvas class="near" aria-hidden="true"></canvas>
+  <div class="bar">
+    <a class="tool" href="index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Exit</a>
+    <p><b>Counting with for</b><span id="count">Question 2 of 6</span></p>
+    <button class="tool" id="hint" type="button" aria-expanded="false" aria-controls="say"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500h6M8 7.500h8l1.500 9a1.500 1.500 0 0 1-1.500 1.700H8a1.500 1.500 0 0 1-1.500-1.700zM12 11v3.500M10 21h4"/></svg>Hint</button>
+  </div>
+</header>
+<main id="main">
+  <h1 id="q" tabindex="-1">How many times does this loop print Hi?</h1>
+  <pre><code>for n in range(4):
+    print(<i>"Hi"</i>)</code></pre>
+  <ul class="answers" id="answers" aria-labelledby="q"></ul>
+</main>
+<div class="foot"><div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <button class="btn" id="next" type="button" aria-disabled="true"><span>Next</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div></div>
+
+<script>
+/* ?state=right or ?state=wrong opens it answered. ?q=1..6 opens another lamp; every lamp shows the same sample question */
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), OPTIONS = ['3', '4', '5', 'It never stops'], RIGHT = 1, TOTAL = 6;
+let at = Math.min(TOTAL, Math.max(1, +Q.get('q') || 2)) - 1, answered = null;
+/* ---------- small maths ---------- */
+const { min, max, abs, floor, sqrt, exp, log, sin, pow, PI } = Math;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
+const ease = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s), s ^= s + Math.imul(s ^ s >>> 7, 61 | s)) ^ s >>> 14) >>> 0;
+const R = rng(7), rnd = () => R() / 4294967296, GRID = Float32Array.from({ length: 65536 }, rnd);
+const noise = (x, y) => {
+  const i = floor(x), j = floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+  const a = (i & 255) | (j & 255) << 8, b = (i + 1 & 255) | (j & 255) << 8, c = (i & 255) | (j + 1 & 255) << 8, d = (i + 1 & 255) | (j + 1 & 255) << 8;
+  return (GRID[a] * (1 - u) + GRID[b] * u) * (1 - v) + (GRID[c] * (1 - u) + GRID[d] * u) * v;
+};
+const fbm = (x, y, o = 3) => { let s = 0, a = .5, t = 0; while (o--) { s += noise(x, y) * a; t += a; a *= .5; x = x * 2.03 + 17; y = y * 2.03 + 9; } return s / t; };
+
+/* ---------- things that stand on the land ---------- */
+function lamp(g, l, state) {                                                 // state: lit, dark, or pale: the step being looked at
+  const s = l.s, lw = max(1.2, .07 * s), d = l.side || 1; g.save(); g.translate(l.sx, l.sy); g.lineCap = 'round';
+  const gx = d * .42 * s, gy = -1.72 * s, a = .17 * s, hgt = .46 * s;
+  if (state === 'lit') { const c = g.createRadialGradient(gx, gy + hgt / 2, 0, gx, gy + hgt / 2, 1.9 * s); c.addColorStop(0, 'rgba(255,205,120,.62)'); c.addColorStop(.22, 'rgba(255,186,92,.26)'); c.addColorStop(.55, 'rgba(255,170,80,.07)'); c.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = c; g.fillRect(gx - 2 * s, gy - 2 * s, 4 * s, 4.200 * s); }
+  g.strokeStyle = state === 'lit' ? '#2a2015' : '#0a1414'; g.lineWidth = lw; g.beginPath(); g.moveTo(0, .06 * s); g.lineTo(0, -1.78 * s); g.quadraticCurveTo(0, -2.08 * s, d * .22 * s, -2.06 * s); g.quadraticCurveTo(gx, -2.04 * s, gx, gy - .1 * s); g.stroke();
+  if (state !== 'lit') { g.strokeStyle = 'rgba(190,214,208,.5)'; g.lineWidth = max(.7, lw * .28); g.beginPath(); g.moveTo(-lw * .34, 0); g.lineTo(-lw * .34, -1.74 * s); g.stroke(); }
+  g.beginPath(); g.moveTo(gx - a * .8, gy); g.lineTo(gx + a * .8, gy); g.lineTo(gx + a, gy + hgt); g.lineTo(gx - a, gy + hgt); g.closePath();
+  if (state === 'lit') { const c = g.createLinearGradient(0, gy, 0, gy + hgt); c.addColorStop(0, '#ffc873'); c.addColorStop(.6, '#fff3d2'); c.addColorStop(1, '#ffb854'); g.fillStyle = c; }
+  else g.fillStyle = 'rgba(120,152,154,.42)';
+  if (state === 'pale') { const c = g.createRadialGradient(gx, gy + hgt / 2, 0, gx, gy + hgt / 2, 1.5 * s); c.addColorStop(0, 'rgba(214,240,231,.6)'); c.addColorStop(.3, 'rgba(200,232,222,.18)'); c.addColorStop(1, 'rgba(200,232,222,0)'); g.save(); g.fillStyle = c; g.beginPath(); g.arc(gx, gy + hgt / 2, 1.5 * s, 0, 7); g.fill(); g.restore(); g.fillStyle = '#e8f6ef'; g.beginPath(); g.moveTo(gx - a * .8, gy); g.lineTo(gx + a * .8, gy); g.lineTo(gx + a, gy + hgt); g.lineTo(gx - a, gy + hgt); g.closePath(); }
+  g.fill(); g.strokeStyle = state === 'lit' ? '#5a3a14' : '#cfe0d8'; g.lineWidth = max(.9, .035 * s); g.stroke();
+  g.fillStyle = state === 'lit' ? '#3a270f' : '#0f1d1d'; g.beginPath(); g.moveTo(gx - a * 1.2, gy + .02 * s); g.lineTo(gx, gy - .15 * s); g.lineTo(gx + a * 1.2, gy + .02 * s); g.fill(); g.fillRect(gx - a * 1.1, gy + hgt, a * 2.2, .05 * s);
+  g.restore();
+}
+function walker(g, p, who) {                                                 // drawn in units of body height, seen from behind
+  const u = p.s * 2.250, d = who.hand; g.save(); g.translate(p.sx, p.sy); g.scale(u * d, u); g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = 'rgba(4,10,10,.5)'; g.beginPath(); g.ellipse(-.1, .005, .26, .035, 0, 0, 7); g.fill();
+  const shape = (c, pts) => { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) g.bezierCurveTo(...pts.slice(i, i + 6)); g.closePath(); g.fill(); };
+  const lit = (a, b) => { const c = g.createLinearGradient(-.17, 0, .17, 0); c.addColorStop(0, a); c.addColorStop(.55, a); c.addColorStop(1, b); return c; };
+  // legs mid step, boots
+  g.strokeStyle = lit('#121b1f', '#4a3a2b'); g.lineWidth = .088; g.beginPath(); g.moveTo(-.052, -.44); g.quadraticCurveTo(-.066, -.24, -.07, -.05); g.moveTo(.058, -.44); g.quadraticCurveTo(.075, -.26, .062, -.09); g.stroke();
+  g.fillStyle = '#0b1012'; g.beginPath(); g.roundRect(-.125, -.055, .1, .055, .02); g.roundRect(.02, -.1, .092, .055, .02); g.fill();
+  // far arm, coat, pack
+  g.strokeStyle = who.dark; g.lineWidth = .072; g.beginPath(); g.moveTo(-.125, -.765); g.quadraticCurveTo(-.19, -.62, -.155, -.47); g.stroke();
+  const hem = -who.hem; shape(lit(who.dark, who.coat), [-.065, -.845, -.16, -.82, -.16, -.74, -.15, -.62, -.145, -.53, -.17, hem - .06, -.178, hem, -.06, hem + .028, .06, hem + .028, .178, hem, .17, hem - .06, .145, -.53, .15, -.62, .16, -.74, .16, -.82, .065, -.845]);
+  shape(lit(who.pack[0], who.pack[1]), [-.095, -.79, -.05, -.825, .05, -.825, .095, -.79, .118, -.7, .118, -.6, .1, -.53, .05, -.505, -.05, -.505, -.1, -.53, -.118, -.6, -.118, -.7, -.095, -.79]);
+  g.strokeStyle = 'rgba(8,12,12,.55)'; g.lineWidth = .012; g.beginPath(); g.moveTo(-.1, -.69); g.quadraticCurveTo(0, -.665, .1, -.69); g.stroke();
+  // arm with the lantern
+  g.strokeStyle = lit(who.dark, who.edge); g.lineWidth = .074; g.beginPath(); g.moveTo(.128, -.765); g.quadraticCurveTo(.215, -.665, .262, -.585); g.stroke(); g.fillStyle = '#d99a63'; g.beginPath(); g.arc(.272, -.572, .029, 0, 7); g.fill();
+  // neck, head, hair
+  g.fillStyle = '#9a6844'; g.fillRect(-.03, -.88, .06, .06);
+  shape(lit(who.hair, who.hairLit), [-.072, -.93, -.082, -1.02, .082, -1.02, .074, -.93, .07, -.885, .04, -.868, 0, -.868, -.04, -.868, -.066, -.885, -.072, -.93]);
+  if (who.bun) { g.fillStyle = lit(who.hair, who.hairLit); g.beginPath(); g.arc(-.004, -1.014, .043, 0, 7); g.fill(); }
+  else { g.fillStyle = lit(who.pack[0], who.edge); g.beginPath(); g.roundRect(-.085, -.882, .17, .052, .026); g.fill(); }
+  // the lantern itself
+  const x = .275, y = -.5, c = g.createRadialGradient(x, y + .04, 0, x, y + .04, .8); c.addColorStop(0, `rgba(${who.glow[0]},.75)`); c.addColorStop(.16, `rgba(${who.glow[1]},.32)`); c.addColorStop(.5, `rgba(${who.glow[1]},.07)`); c.addColorStop(1, `rgba(${who.glow[1]},0)`); g.fillStyle = c; g.beginPath(); g.arc(x, y + .04, .8, 0, 7); g.fill();
+  g.strokeStyle = '#2a1c0d'; g.lineWidth = .012; g.beginPath(); g.arc(x, y - .03, .04, PI, 0); g.stroke(); g.fillStyle = who.flame; g.beginPath(); g.roundRect(x - .04, y - .02, .08, .115, .016); g.fill(); g.fillStyle = '#3a270f'; g.fillRect(x - .05, y - .035, .1, .024); g.fillRect(x - .048, y + .09, .096, .018);
+  g.restore();
+}
+const SOFIA = { hand: 1, hem: .36, coat: '#c76440', dark: '#4a231b', edge: '#f09a68', pack: ['#2a2a2c', '#7a5f40'], hair: '#160f0e', hairLit: '#5a3320', bun: 1, glow: ['255,206,150', '255,178,112'], flame: '#fff0d6' };
+
+/* ---------- the way ---------- */
+let W, H, S, small, here;
+const X = i => small ? 34 + (W - 68) * i / (TOTAL - 1) : W / 2 + (i - (TOTAL - 1) / 2) * min(150, (W - 160) / 5), ground = x => S - (small ? 24 : 34) + sin(x / W * 5 + .6) * (small ? 3 : 7);
+function layer(c) { const cv = $(c), r = min(devicePixelRatio || 1, 2); cv.width = W * r; cv.height = H * r; const g = cv.getContext('2d'); g.scale(r, r); return g; }
+function far() {                                                             // a horizon, and the last of the moon's light behind it
+  const g = layer('.far'), sky = g.createLinearGradient(0, 0, 0, S); sky.addColorStop(0, '#0a1424'); sky.addColorStop(1, '#1d3a48'); g.fillStyle = sky; g.fillRect(0, 0, W, S);
+  for (const [x, c] of [[.4, '255,168,112'], [.64, '112,224,166']]) { const l = g.createRadialGradient(W * x, S * .8, 0, W * x, S * .8, max(W * .3, 170)); l.addColorStop(0, `rgba(${c},.26)`); l.addColorStop(.5, `rgba(${c},.08)`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.fillRect(0, 0, W, S); }
+  for (let n = 0; n < W * .05; n++) { g.fillStyle = `rgba(246,237,221,${.15 + rnd() * .4})`; g.beginPath(); g.arc(rnd() * W, rnd() * S * .6, .5 + rnd() * .5, 0, 7); g.fill(); }
+  const ridge = (y, tall, c, seed) => { const top = x => y - fbm(x * .006 + seed, seed, 3) * S * .3 + S * .1; g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 6; x += 6) g.lineTo(x, top(x)); g.lineTo(W, H); g.fill();
+    for (let x = rnd() * 8; x < W; x += 5 + rnd() * 13) { if (noise(x * .02, seed * 7) < .4) continue; const h = tall * (.5 + rnd() * .7), t = top(x) + 2; g.beginPath(); for (let k = 0; k < 4; k++) { const a = t - h * (1 - k * .24), b = h * (.07 + k * .045); g.moveTo(x, a); g.lineTo(x + b, a + h * .34); g.lineTo(x - b, a + h * .34); } g.fill(); } };
+  ridge(S * .78, S * .1, '#1b3640', 3); ridge(S * .9, S * .16, '#12252e', 11);
+  const land = g.createLinearGradient(0, S - 50, 0, H); land.addColorStop(0, '#16272d'); land.addColorStop(.45, '#0f1c23'); land.addColorStop(1, '#0a141b'); g.fillStyle = land; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, ground(x) - 7); g.lineTo(W, H); g.fill();
+  g.fillStyle = 'rgba(120,138,140,.34)'; g.beginPath(); for (let x = 0; x <= W + 8; x += 6) g.lineTo(x, ground(x) - 3 - noise(x * .08, 1) * 2); for (let x = W + 8; x >= 0; x -= 6) g.lineTo(x, ground(x) + 5 + noise(x * .07, 4) * 3); g.fill();
+}
+function near() {
+  const g = layer('.near'), s = small ? 21 : 32, shine = (x, c, a, r) => { g.save(); g.translate(x, ground(x)); g.scale(1, .3); const l = g.createRadialGradient(0, 0, 0, 0, 0, r); l.addColorStop(0, `rgba(${c},${a})`); l.addColorStop(.4, `rgba(${c},${a * .36})`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.fillRect(-r, -r * .1, r * 2, r * 1.1); g.restore(); };
+  for (let i = 0; i < TOTAL; i++) if (i < at || i === at && answered !== null) shine(X(i), '255,186,92', .42, s * 4);
+  shine(here, '255,178,112', .4, small ? 210 : 430);                          // her lantern falls on the question
+  for (let i = 0; i < TOTAL; i++) lamp(g, { sx: X(i), sy: ground(X(i)) - 1, s, side: 1 }, i < at || i === at && answered !== null ? 'lit' : 'dark');
+  walker(g, { sx: here, sy: ground(here) + 3, s: s * .86 }, SOFIA);
+}
+const stand = i => X(i) - (small ? 21 : 36);
+function size() { W = innerWidth; small = W < 700; S = $('#way').offsetHeight; H = $('.far').clientHeight; here = stand(at); far(); near(); }
+function walkOn() { const a = here, b = stand(at), t0 = performance.now(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { here = b; return near(); }
+  const step = t => { const k = clamp((t - t0) / 620); here = mix(a, b, 1 - pow(1 - k, 3)); near(); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+
+/* ---------- the question ---------- */
+const TICK = '<path d="M5 12.500l4.500 4.500L19 7.500"/>', CROSS = '<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>', WHY = "range(4) counts 0, 1, 2, 3. That's four times.";
+function ask() {
+  answered = null; $('#answers').className = 'answers'; $('#count').textContent = `Question ${at + 1} of ${TOTAL}`; $('#say').textContent = ''; $('#hint').setAttribute('aria-expanded', false);
+  $('#next').setAttribute('aria-disabled', true); $('#next span').textContent = at === TOTAL - 1 ? 'Finish' : 'Next';
+  $('#answers').innerHTML = OPTIONS.map(o => `<li><button class="answer" type="button"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"></svg></span><span>${o}</span><span class="tell"></span></button></li>`).join('');
+  document.querySelectorAll('.answer').forEach((b, i) => b.onclick = () => answer(i));
+}
+function answer(i) {
+  if (answered !== null) return; answered = i; const all = document.querySelectorAll('.answer'), set = (b, c, icon, word) => { b.classList.add(c); b.querySelector('svg').innerHTML = icon; b.querySelector('.tell').textContent = word; };
+  $('#answers').classList.add('done'); all.forEach(b => b.setAttribute('aria-disabled', true)); set(all[RIGHT], 'right', TICK, i === RIGHT ? 'Your answer' : 'Right answer'); if (i !== RIGHT) set(all[i], 'miss', CROSS, 'Your answer');
+  $('#say').innerHTML = `<b class="${i === RIGHT ? 'ok' : 'no'}">${i === RIGHT ? 'Right.' : 'Not this time.'}</b>${WHY}`; $('#hint').setAttribute('aria-expanded', false); $('#next').setAttribute('aria-disabled', false); near();
+}
+$('#hint').onclick = () => { if (answered !== null) return; const open = $('#hint').getAttribute('aria-expanded') !== 'true'; $('#hint').setAttribute('aria-expanded', open); $('#say').textContent = open ? 'range(4) starts counting at 0. Say the numbers out loud.' : ''; };
+$('#next').onclick = () => { if (answered === null) { $('#say').textContent = 'Pick an answer first.'; return; } if (at === TOTAL - 1) { location.href = 'index.html?state=done'; return; } at++; ask(); walkOn(); $('#q').focus({ preventScroll: true }); };
+ask(); size(); if (Q.get('state')) answer(Q.get('state') === 'right' ? RIGHT : 2);
+let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; size(); } });
+document.documentElement.dataset.first = Math.round(performance.now());
+</script>
+</body>
+</html>

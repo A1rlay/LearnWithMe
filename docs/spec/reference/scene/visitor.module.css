@@ -1,0 +1,57 @@
+/* The home for someone who is not signed in: the night walk with the promise on it, the subjects, three steps that climb. */
+.top, .subjects, .how { --edge: clamp(1.25rem, 5vw, 4.5rem); }
+.top { --head: var(--lwm-head); --mr: clamp(74px, 11svh, 128px); --mx: 50%; --my: calc(var(--mr) + 176px + var(--head)); position: relative; display: grid; grid-template-columns: 100%; grid-template-rows: clamp(640px, 100svh - 24px, 900px) auto; overflow-x: clip; }
+.scene { grid-area: 1 / 1; }
+.copy { grid-area: 1 / 1; position: relative; z-index: 1; display: flex; flex-direction: column; padding: calc(var(--head) + 4px) var(--edge) 22px; pointer-events: none; }
+.copy > * { pointer-events: auto; }
+.copy h1 { font-size: clamp(32px, 9.7vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+.do { margin-top: auto; }
+.go { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; max-width: 440px; min-height: 58px; padding: 8px 20px; border-radius: var(--radius-btn); background: var(--lwm-accent); color: var(--lwm-on-accent); font-size: 19px; font-weight: 600; line-height: 1.2; transition: background-color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
+.go svg { flex: none; transition: transform var(--dur-base) var(--ease-out); }
+.go:hover { background: var(--lwm-accent-hover); }
+.go:hover svg { transform: translateX(4px); }
+.go:active { background: var(--lwm-accent-press); transform: translateY(1px); }
+.go:focus-visible { border-radius: var(--radius-btn); }
+.say { position: relative; padding: 4px var(--edge) 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+
+.subjects { display: grid; gap: 20px; padding: 56px var(--edge) 0; scroll-margin-top: 24px; }
+.subjects h2, .how h2 { font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.028em; text-wrap: balance; }
+.note { margin-top: 10px; font-size: 16px; color: var(--lwm-muted); }
+
+/* three steps, each a little higher than the one before */
+.how { display: grid; gap: 28px; padding: 72px var(--edge) 88px; }
+.how ol { display: grid; gap: 28px; }
+.how li { padding-top: 16px; border-top: 3px solid var(--lwm-series-now); }
+.how li:nth-child(2) { border-color: var(--lwm-success); }
+.how li:nth-child(3) { border-color: var(--lwm-buddy); }
+.how h3 { font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -0.015em; }
+.how li p { margin-top: 8px; max-width: 44ch; color: var(--lwm-muted); text-wrap: pretty; }
+
+@media (min-width: 700px) and (max-width: 1239px) {
+  .say { max-width: 62ch; font-size: 20px; }
+  .how ol { grid-template-columns: repeat(3, 1fr); align-items: start; }
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .top { --mx: 72%; --mr: clamp(96px, 15svh, 140px); --my: calc(var(--mr) + 60px + var(--head)); }
+  .copy { width: 560px; padding-top: calc(var(--head) + 32px); }
+  .do { margin-top: 32px; }
+}
+@media (min-width: 1240px) {
+  .top { --mx: 64%; --mr: clamp(130px, 18.6svh, 190px); --my: calc(var(--mr) + 18px + var(--head)); grid-template: auto auto 1fr / 580px 1fr; min-height: clamp(740px, 100svh, 1040px); padding: 0 var(--edge); }
+  .scene { grid-area: 1 / 1 / -1 / -1; margin: 0 calc(var(--edge) * -1); }
+  .copy { display: contents; }
+  .copy h1 { position: relative; z-index: 1; grid-area: 1 / 1; padding-top: calc(var(--head) + clamp(64px, 11svh, 132px)); font-size: 64px; }
+  .say { z-index: 1; grid-area: 2 / 1; max-width: 480px; margin-top: 22px; padding: 0; font-size: 20px; line-height: 1.45; text-wrap: balance; }
+  .do { position: relative; z-index: 1; grid-area: 3 / 1; margin-top: clamp(28px, 4.8svh, 52px); }
+  .go { width: auto; max-width: 100%; min-height: 60px; padding: 8px 26px; font-size: 20px; }
+  .subjects { grid-template-columns: 3fr 9fr; gap: 24px 48px; padding-top: 104px; }
+  .subjects h2, .how h2 { font-size: 48px; }
+  .how { grid-template-columns: 3fr 9fr; gap: 24px 48px; padding-top: 120px; padding-bottom: 136px; }
+  .how ol { grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: start; }
+  .how li:nth-child(1) { margin-top: 112px; }
+  .how li:nth-child(2) { margin-top: 56px; }
+  .how h3 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go:hover svg, .go:active { transform: none; }
+}

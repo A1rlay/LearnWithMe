@@ -4,7 +4,7 @@ import { LoadingLabel, Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { recordSpellRightRunAction } from "./actions";
+import { SaveNotice, useSaveRun } from "./save-run";
 
 type Word = {
   id: string;
@@ -67,6 +67,7 @@ export function PronunciationClient({
   setTitle: string;
   words: Word[];
 }) {
+  const save = useSaveRun(setId);
   const [index, setIndex] = useState(0);
   const [gamePhase, setGamePhase] = useState<GamePhase>("loading");
   const [recordPhase, setRecordPhase] = useState<RecordPhase>("idle");
@@ -249,11 +250,8 @@ export function PronunciationClient({
 
     if (index + 1 >= words.length) {
       setGamePhase("done");
-      // Fire-and-forget: the server re-grades from the transcript.
-      void recordSpellRightRunAction(
-        setId,
-        nextAnswers.map((a) => ({ wordId: a.word.id, answer: a.transcript ?? "" })),
-      );
+      const rows = nextAnswers.map((a) => ({ wordId: a.word.id, answer: a.transcript ?? "" }));
+      void save.send(rows);
     } else {
       resetWord();
       setIndex((i) => i + 1);
@@ -269,6 +267,7 @@ export function PronunciationClient({
 
   function handlePlayAgain() {
     resetWord();
+    save.reset();
     setIndex(0);
     setScore(0);
     setAnswers([]);
@@ -289,6 +288,8 @@ export function PronunciationClient({
             {score} / {words.length} correct
           </p>
         </div>
+
+        <SaveNotice save={save} />
 
         {/* Word review */}
         <div className="stagger flex flex-col gap-3">

@@ -111,6 +111,7 @@ export function VideoPlayer({ video, onComplete }: { video: VideoLesson; onCompl
   const trpc = useTRPC();
   const submitMutation = useMutation({
     ...trpc.video.submitAnswer.mutationOptions(),
+    networkMode: "always",
   });
 
   function setPhase(phase: PlayerPhase) {
@@ -235,6 +236,7 @@ export function VideoPlayer({ video, onComplete }: { video: VideoLesson; onCompl
   }
 
   function handleRelisten() {
+    submitMutation.reset();
     const idx = activeCheckpointIdxRef.current;
     const prevSeconds =
       idx !== null && idx > 0 ? sortedQuestions[idx - 1].checkpointSeconds : 0;
@@ -321,6 +323,13 @@ export function VideoPlayer({ video, onComplete }: { video: VideoLesson; onCompl
   );
   const correctCount = summaryResults.filter((r) => r.correct).length;
   const wrongCount = summaryResults.filter((r) => !r.correct).length;
+
+  const submitError: string | null =
+    submitMutation.error === null || submitMutation.variables?.questionId !== activeQuestion?.id
+      ? null
+      : submitMutation.error.data?.code === "TOO_MANY_REQUESTS"
+        ? submitMutation.error.message
+        : "Could not check your answer. Try again.";
 
   if (!videoId) {
     return (
@@ -493,10 +502,15 @@ export function VideoPlayer({ video, onComplete }: { video: VideoLesson; onCompl
                   })}
                 </div>
 
+                {submitError !== null && (
+                  <p role="alert" className="mt-4 text-base text-danger">{submitError}</p>
+                )}
+
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button
                     onClick={handleSubmit}
                     disabled={selectedOptionId === null}
+                    autoFocus={submitError !== null}
                     className="btn btn-primary"
                   >
                     Submit

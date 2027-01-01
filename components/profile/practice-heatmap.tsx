@@ -30,7 +30,7 @@ const addDays = (iso: string, d: number) => {
   return t.toISOString().slice(0, 10);
 };
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC", ...opts });
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
 
 type Tip = { x: number; y: number; text: string };
 
@@ -139,7 +139,7 @@ export function PracticeHeatmap({ days, today }: { days: Day[]; today: string })
   return (
     <figure className="flex flex-col gap-3">
       <figcaption className="text-sm text-muted">
-        <span className="font-semibold text-fg">{total.toLocaleString()}</span> {total === 1 ? "answer" : "answers"} in the last year
+        <span className="font-semibold text-fg">{total.toLocaleString("en-US")}</span> {total === 1 ? "answer" : "answers"} in the last year
       </figcaption>
       <div className="rounded-xl border border-line p-3 sm:p-4" onMouseLeave={() => setTip(null)}>
         <div ref={box} className="relative">

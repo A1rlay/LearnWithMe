@@ -1,16 +1,22 @@
 import { redirect } from "next/navigation";
 
 import { StudioNav } from "@/components/studio/studio-nav";
+import { editableSubjectIds, requireRole } from "@/lib/auth";
 import { getSession } from "@/lib/session";
+import { countPendingReviews } from "@/server/data/reviews";
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session) redirect("/login");
   if (session.role === "STUDENT") redirect("/");
 
+  const viewer = await requireRole("ADMIN", "TEACHER");
+  const count = await countPendingReviews(await editableSubjectIds(viewer));
+
   const isAdmin = session.role === "ADMIN";
   const items = [
     { href: "/admin", label: "Overview", exact: true },
+    { href: "/admin/reviews", label: "To review", count },
     { href: "/admin/subjects", label: isAdmin ? "Subjects & experts" : "My subjects" },
     { href: "/admin/games", label: "Activities" },
     { href: "/admin/classes", label: "Classes" },

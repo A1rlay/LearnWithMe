@@ -5,7 +5,7 @@ import Link from "next/link";
 import { LoadingLabel } from "@/components/ui/spinner";
 import { useEffect, useRef, useState } from "react";
 
-import { recordSpellRightRunAction } from "./actions";
+import { SaveNotice, useSaveRun } from "./save-run";
 
 type Word = {
   id: string;
@@ -61,6 +61,7 @@ export function TerminationClient({
   setTitle: string;
   words: Word[];
 }) {
+  const save = useSaveRun(setId);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("loading");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -114,11 +115,8 @@ export function TerminationClient({
   function handleNext() {
     if (index + 1 >= words.length) {
       setPhase("done");
-      // Fire-and-forget: results feed the learner's skill radar.
-      void recordSpellRightRunAction(
-        setId,
-        answers.map((a) => ({ wordId: a.word.id, answer: a.selected })),
-      );
+      const rows = answers.map((a) => ({ wordId: a.word.id, answer: a.selected }));
+      void save.send(rows);
     } else {
       resetWord();
       setIndex((i) => i + 1);
@@ -127,6 +125,7 @@ export function TerminationClient({
 
   function handlePlayAgain() {
     resetWord();
+    save.reset();
     setIndex(0);
     setScore(0);
     setAnswers([]);
@@ -147,6 +146,8 @@ export function TerminationClient({
             {score} / {words.length} correct
           </p>
         </div>
+
+        <SaveNotice save={save} />
 
         {/* Word review */}
         <div className="stagger flex flex-col gap-3">
