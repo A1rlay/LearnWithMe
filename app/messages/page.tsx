@@ -8,7 +8,7 @@ export const metadata = { title: "Messages" };
 
 export default async function MessagesPage() {
   const { userId } = await requireSession();
-  const { buddies, incoming } = await getMyConnections(userId);
+  const { buddies, incoming, outgoing } = await getMyConnections(userId);
   const sorted = [...buddies].sort(
     (a, b) => (b.lastMessage?.createdAt.getTime() ?? 0) - (a.lastMessage?.createdAt.getTime() ?? 0),
   );
@@ -32,8 +32,16 @@ export default async function MessagesPage() {
       {sorted.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 p-12 text-center">
           <p className="font-display text-2xl text-fg">No conversations yet</p>
-          <p className="max-w-sm text-sm text-muted">When someone accepts your buddy request, you can talk here.</p>
-          <Link href="/buddies" className="btn btn-primary mt-2">Find study buddies</Link>
+          <p className="max-w-sm text-sm text-muted">
+            {outgoing.length > 0
+              ? `Waiting for ${outgoing.length === 1 ? outgoing[0].user.name : `${outgoing.length} people`} to accept your request. You can talk here as soon as they do.`
+              : "When someone accepts your buddy request, you can talk here."}
+          </p>
+          {outgoing.length > 0 ? (
+            <Link href="/#subjects" className="btn btn-primary mt-2">Do an activity meanwhile</Link>
+          ) : (
+            <Link href="/buddies" className="btn btn-primary mt-2">Find study buddies</Link>
+          )}
         </div>
       ) : (
         <ul className="card divide-y divide-line overflow-hidden">

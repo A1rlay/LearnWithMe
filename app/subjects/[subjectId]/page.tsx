@@ -283,7 +283,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
           )}
         </div>
 
-        <div className="order-first flex flex-col gap-4 lg:sticky lg:top-20 lg:order-none">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-20">
           {skillsCard}
           <aside aria-labelledby="company-h" className="card flex flex-col items-start gap-2 p-5">
             <h2 id="company-h" className="text-sm font-semibold text-fg">Prefer company?</h2>

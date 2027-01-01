@@ -58,7 +58,7 @@ export default async function BuddiesPage({ searchParams }: Props) {
       {conn.buddies.length > 0 && (
         <section aria-labelledby="week-h" className="card flex flex-wrap items-center gap-6 p-6">
           <GoalRing done={together.done} goal={together.goal} size={72} label={`Together ${together.done} of ${together.goal} activities this week`} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-40">
             <h2 id="week-h" className="font-semibold text-fg">This week, together</h2>
             <p className="mt-1 text-sm text-muted">
               {together.done >= together.goal
@@ -70,7 +70,7 @@ export default async function BuddiesPage({ searchParams }: Props) {
               <Link href="/me#goal" className="text-accent-text hover:underline">Change my goal</Link>
             </p>
           </div>
-          <Link href="/#subjects" className="btn btn-primary">Do an activity</Link>
+          <Link href="/#subjects" className="btn btn-primary w-full sm:w-auto">Do an activity</Link>
         </section>
       )}
 

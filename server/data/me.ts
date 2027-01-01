@@ -109,6 +109,16 @@ export async function firstActivityHref(subjectId: string): Promise<string | nul
   return null;
 }
 
+/** The subject to send a returning learner back to, when they're learning exactly one. */
+export async function getMyOnlySubject(userId: string) {
+  const mine = await prisma.learnerSubject.findMany({
+    where: { userId, subject: VISIBLE },
+    take: 2,
+    select: { subject: { select: { id: true, name: true } } },
+  });
+  return mine.length === 1 ? mine[0].subject : null;
+}
+
 /** For the welcome flow: open subjects with a short line about what's inside. */
 export async function getPickableSubjectsWithCounts() {
   const rows = await prisma.subject.findMany({

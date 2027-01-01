@@ -93,6 +93,18 @@ export type QMQuestionDetail = {
   data: QMQuestionData;
 };
 
+/** The quiz to offer after this one: the next in the subject's order that isn't done, else the first one left. */
+export async function getNextQuiz(subjectId: string, currentId: string, done: Set<string>) {
+  const quizzes = await prisma.qMTopic.findMany({
+    where: { subjectId, questions: { some: {} } },
+    orderBy: [{ order: "asc" }, { title: "asc" }],
+    select: { id: true, title: true },
+  });
+  const at = quizzes.findIndex((q) => q.id === currentId);
+  const left = (q: { id: string }) => q.id !== currentId && !done.has(q.id);
+  return quizzes.slice(at + 1).find(left) ?? quizzes.find(left) ?? null;
+}
+
 // ─── Topic queries ────────────────────────────────────────────────────────────
 
 export async function getQMTopics(): Promise<QMTopicSummary[]> {
