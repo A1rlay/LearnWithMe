@@ -14,7 +14,7 @@ export function ReportForm({
 }) {
   return (
     <details className="group relative">
-      <summary className="cursor-pointer list-none text-xs text-muted hover:text-danger">{label}</summary>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-muted hover:text-danger">{label}</summary>
       <form
         action={reportAction.bind(null, reportedId, messageId)}
         className="card absolute right-0 z-20 mt-2 flex w-72 flex-col gap-3 p-4 shadow-2xl"

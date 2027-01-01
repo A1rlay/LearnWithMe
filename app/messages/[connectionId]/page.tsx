@@ -6,8 +6,11 @@ import { Avatar } from "@/components/people/avatar";
 import { ReportForm } from "@/components/people/report-form";
 import { BackLink } from "@/components/ui/nav-link";
 import { Notice } from "@/components/ui/notice";
+import p from "@/components/ui/page.module.css";
 import { requireSession } from "@/lib/auth";
 import { getThread } from "@/server/data/buddies";
+
+import m from "../messages.module.css";
 import { AutoRefresh, Composer, ScrollAnchor } from "./live";
 
 type Props = {
@@ -30,39 +33,41 @@ export default async function ThreadPage({ params, searchParams }: Props) {
   const back = `/messages/${connectionId}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pb-10 pt-8 sm:px-6">
+    <main className={p.column}>
       <BackLink href="/messages">Messages</BackLink>
-      <Notice text={notice} />
+      <div className="mt-3 empty:hidden">
+        <Notice text={notice} />
+      </div>
 
-      <header className="card flex flex-wrap items-center gap-4 p-5">
-        <Avatar name={peer.name} username={peer.username} size={52} />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-3xl leading-tight text-fg">{peer.name}</h1>
-          <p className="truncate text-xs text-subtle">
+      <header className={m.head}>
+        <Avatar name={peer.name} username={peer.username} size={56} buddy={accepted} />
+        <div className={m.who}>
+          <h1>{peer.name}</h1>
+          <p>
             @{peer.username}
-            {peer.subjects.length > 0 ? ` · learning ${peer.subjects.join(", ")}` : ""}
+            {peer.subjects.length > 0 ? `, learning ${peer.subjects.join(", ")}` : ""}
           </p>
           {peer.discordHandle && (
-            <p className="mt-1 text-xs text-muted">
+            <p>
               Discord: <span className="select-all font-mono text-fg">{peer.discordHandle}</span>
             </p>
           )}
         </div>
-        <div className="flex w-full items-center justify-end gap-4 border-t border-line pt-3 sm:w-auto sm:border-0 sm:pt-0">
+        <div className={m.acts}>
           {accepted && (
             <form action={endBuddyAction.bind(null, connectionId)}>
-              <button type="submit" className="text-xs text-muted hover:text-fg">End buddy</button>
+              <button type="submit" className={p.quiet}>End buddy</button>
             </form>
           )}
           <form action={blockAction.bind(null, peer.id)}>
-            <button type="submit" className="text-xs text-muted hover:text-danger">Block</button>
+            <button type="submit" className={p.quiet}>Block</button>
           </form>
           <ReportForm reportedId={peer.id} back={back} />
         </div>
       </header>
 
       {!accepted && (
-        <p className="card p-4 text-sm text-muted">
+        <p className={m.closed}>
           {connection.view === "waiting"
             ? "Your request is waiting. You can message each other once it's accepted."
             : connection.view === "incoming"
@@ -71,35 +76,25 @@ export default async function ThreadPage({ params, searchParams }: Props) {
         </p>
       )}
 
-      <section aria-label="Conversation" aria-live="polite" className="card flex max-h-[60vh] min-h-[40vh] flex-col gap-3 overflow-y-auto p-5">
+      <section aria-label="Conversation" aria-live="polite" tabIndex={0} className={m.talk}>
         {messages.length === 0 ? (
-          <div className="m-auto max-w-xs text-center text-sm text-muted">
+          <p className={m.hello}>
             {accepted ? (
               <>Say hi! Tell {peer.name.split(" ")[0]} what you&apos;re studying and when you like to practise.</>
             ) : (
               "No messages yet."
             )}
-          </div>
+          </p>
         ) : (
-          messages.map((m) => {
-            const mine = m.senderId === userId;
+          messages.map((msg) => {
+            const mine = msg.senderId === userId;
             return (
-              <div key={m.id} className={`animate-enter group flex flex-col gap-1 ${mine ? "items-end origin-bottom-right" : "items-start origin-bottom-left"}`}>
-                <p
-                  className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm ${
-                    mine ? "rounded-br-md bg-accent text-on-accent" : "rounded-bl-md bg-surface-3 text-fg"
-                  }`}
-                >
-                  {m.body}
-                </p>
-                <div className="flex items-center gap-3 text-[11px] text-subtle">
-                  <time dateTime={m.createdAt.toISOString()}>{time(m.createdAt)}</time>
-                  {mine && m.readAt && <span>Seen</span>}
-                  {!mine && (
-                    <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                      <ReportForm reportedId={peer.id} messageId={m.id} back={back} label="Report message" />
-                    </span>
-                  )}
+              <div key={msg.id} className={`${m.msg} animate-enter`} data-mine={mine ? "" : undefined}>
+                <p>{msg.body}</p>
+                <div>
+                  <time dateTime={msg.createdAt.toISOString()}>{time(msg.createdAt)}</time>
+                  {mine && msg.readAt && <span>Seen</span>}
+                  {!mine && <ReportForm reportedId={peer.id} messageId={msg.id} back={back} label="Report message" />}
                 </div>
               </div>
             );
@@ -114,7 +109,9 @@ export default async function ThreadPage({ params, searchParams }: Props) {
           <AutoRefresh />
         </>
       ) : (
-        <Link href="/buddies" className="btn btn-ghost self-start">Go to Buddies</Link>
+        <Link href="/buddies" className="btn btn-ghost">
+          Go to Buddies
+        </Link>
       )}
     </main>
   );

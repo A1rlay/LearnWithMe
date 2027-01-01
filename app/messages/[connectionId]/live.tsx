@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { Spinner } from "@/components/ui/spinner";
 
 import { sendMessageAction, type SendState } from "../actions";
+import m from "../messages.module.css";
 
 /** Re-fetches the thread every 5 s while the tab is visible (polling; no websockets at stage 0). */
 export function AutoRefresh({ intervalMs = 5000 }: { intervalMs?: number }) {
@@ -23,7 +24,10 @@ export function AutoRefresh({ intervalMs = 5000 }: { intervalMs?: number }) {
 export function ScrollAnchor({ count }: { count: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.scrollIntoView({ block: "end" });
+    const parent = ref.current?.parentElement;
+    if (parent) {
+      parent.scrollTop = parent.scrollHeight;
+    }
   }, [count]);
   return <div ref={ref} />;
 }
@@ -37,9 +41,9 @@ export function Composer({ connectionId }: { connectionId: string }) {
   }, [state.sentAt]);
 
   return (
-    <form ref={formRef} action={action} className="flex flex-col gap-2">
-      {state.error && <p role="alert" className="animate-shake text-xs text-danger">{state.error}</p>}
-      <div className="flex items-end gap-2">
+    <form ref={formRef} action={action} className={m.write}>
+      {state.error && <p role="alert" className={m.error}>{state.error}</p>}
+      <div>
         <label htmlFor="body" className="sr-only">Message</label>
         <textarea
           id="body"
@@ -48,7 +52,7 @@ export function Composer({ connectionId }: { connectionId: string }) {
           rows={1}
           maxLength={2000}
           placeholder="Write a message…"
-          className="field max-h-40 min-h-[44px] resize-y"
+          className="field"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
@@ -56,7 +60,7 @@ export function Composer({ connectionId }: { connectionId: string }) {
             }
           }}
         />
-        <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary relative h-11 px-5">
+        <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary">
           {/* "Send" keeps its space while pending so the textarea doesn't reflow. */}
           <span className={pending ? "invisible" : undefined}>Send</span>
           {pending && (
@@ -67,7 +71,7 @@ export function Composer({ connectionId }: { connectionId: string }) {
           )}
         </button>
       </div>
-      <p className="text-[11px] text-subtle">Enter to send · Shift+Enter for a new line</p>
+      <p className={m.help}>Enter to send. Shift+Enter for a new line.</p>
     </form>
   );
 }
