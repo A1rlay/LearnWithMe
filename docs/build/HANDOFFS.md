@@ -255,3 +255,41 @@ Playwright run as a test expert (move step, set stage, screenshots of all four s
 **Risks:** LOW — the done check for video lessons loads each lesson's completed videos per page view; fine at pilot size.
 
 **Next:** owner applies the migration to prod (additive; old code keeps working), then experts add sections and roadmaps.
+
+### product + customer-success — Main goal and pilot (Learn → Frame) — 2026-11-29
+**Did:** Picked one main goal for the product and a measured pilot to test it, before any more
+feature work. `product/metrics.md`: main measure **Kept going** (practised in ≥3 of the first 4
+learner weeks), the bet (learners talking to someone by day 7 keep going more), drivers D1–D3 and
+guardrails. `lifecycle/pilot.md`: English + Programming, ~10 learners, soft run in December,
+measured pilot 2027-01-25 → 02-28 (moved 2026-12-31, was 01-11 → 02-14), readiness checklist, weekly interview script, cohort list.
+
+**Decisions**
+- Main measure = weekly practice over 4 weeks. Rejected: sign-ups, activity counts, connection counts (means, not the goal). Cost: needs 28 days per learner before it reads.
+- Learner weeks from sign-up. Rejected: calendar weeks (unfair to Sunday sign-ups). Cost: doesn't line up with the weekly goal's Monday reset.
+- "Talking by day 7" = two-way messages. Rejected: `acceptedAt` (reopen/re-accept rewrites it). Cost: an accepted pair that never messages counts as not connected.
+- Measured pilot starts 2027-01-25 (owner moved it from 01-11 on 2026-12-31; soft run is now 2027-01-04 → 01-17). Rejected: 2026-12-07 (holidays would land in weeks 3–4). Cost: a month later; the soft run comes first.
+- Dropped the roadmap-click measure from PRD-expert-roadmaps. Rejected: an events table at stage 0. D3 covers the intent.
+- Feature freeze during the pilot (owner agreed). The activity and math/coding ideas wait for the results.
+
+**Break gate:** a separate red-team agent attacked both docs: 13 findings (4 high, 7 medium, 2 low,
+11 proved). All were folded into the docs. Highs: video re-watches overwrite `VideoProgress.completedAt`
+(fixed by also counting `VideoAnswer`); learners with no activity had no subject (now from `LearnerSubject`);
+`acceptedAt` and `respondedAt` get rewritten (fixed by using messages, a 48h acceptance check, and weekly snapshots).
+Held up: dates and weekdays, the `COMPLETIONS` scope, the role exclusion, the day-7 reasoning, the Programming content gap.
+
+**Artifacts:** `docs/build/product/metrics.md`, `docs/build/lifecycle/pilot.md`
+
+**Risks**
+- HIGH: Programming has one quiz, no videos and no sections. It needs 12+ activities before invites. Signal: the readiness checklist on 2027-01-24.
+- MEDIUM: ~5 learners per subject. Results show a direction, not proof. Read pooled across subjects.
+- MEDIUM: with experts accepting every request, there may be no "not talking" group. Covered in the decision table.
+
+**Named but not implemented**
+- Re-watching a video with no checkpoints still hides earlier weeks. Deferred: check-ins catch it; making `VideoProgress` append-only is a Measure-step option.
+- No query computes Kept going, the bet, D2 or D3 yet. That's the Measure step.
+- Organic sign-ups during the pilot aren't blocked, only excluded by the cohort list.
+
+**Next:** backend + frontend (Measure step): a Studio "Pilot" view over the cohort list that shows
+Kept going split by talking/not talking, D1–D3 and the guardrails. Question to answer: can every
+number in `metrics.md` be computed from the existing tables with no schema change, apart from the
+optional append-only video log? Then a non-author checks it against made-up data.
