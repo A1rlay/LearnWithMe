@@ -13,6 +13,7 @@ Local database for checks: postgresql://postgres:dev@localhost:5544/lwm
 - [x] T-008 path and next activity (after T-007)
 - [x] T-009 week and buddy (after T-007)
 - [x] T-010 getToday (after T-007, T-008, T-009)
+- [ ] T-011 optional "why" on multiple-choice questions (after T-002)
 
 Screen work (no cards yet, frontend-senior after the look is approved): learning-gaps.md S1 to S6,
 and the learner home that reads getToday. S1 must ship before S2.
