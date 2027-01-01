@@ -23,7 +23,7 @@ and the learner home that reads getToday. S1 must ship before S2.
 Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `reference/scene/`. Cards in one wave share no files.
 
 - [ ] T-012 new colours and typeface for the whole app (after T-011, wave 1)
-- [ ] T-014 the night scene as components (no dependencies, wave 1)
+- [x] T-014 the night scene as components (no dependencies, wave 1)
 - [ ] T-017 quiz rules (after T-011, wave 1)
 - [ ] T-013 header, tab bar, a page for subjects (after T-012, wave 2)
 - [ ] T-015 everything the home says (after T-014, wave 2)
