@@ -50,6 +50,8 @@ Touch nothing else.
 12. `icon.svg`: viewBox `0 0 64 64`, a 64 px square with `rx="14"` in `#0a141b`, and the two paths of `LogoMark` in `#ffb685` and `#92e0b8` inside `<g transform="translate(5 5) scale(2)">`.
 
 ## Exact values
+Class strings here are decided by the design owner, values in square brackets included. Copy them as written; they are not a reason to block.
+
 ```tsx
 // header
 <header className="site-header sticky top-0 z-40 border-b border-line bg-canvas">

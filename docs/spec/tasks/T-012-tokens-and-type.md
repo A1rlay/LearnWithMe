@@ -35,6 +35,8 @@ Touch nothing else.
 10. `logo.tsx`: block E. `LogoMark` keeps its `size` prop (default 27); both stay server components.
 
 ## Exact values
+Class strings here are decided by the design owner, values in square brackets included. Copy them as written; they are not a reason to block.
+
 A, after the `body` rule:
 ```css
 @media (min-width: 77.5rem) {

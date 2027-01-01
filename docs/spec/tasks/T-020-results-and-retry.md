@@ -46,6 +46,8 @@ export function QuizResults(p: {
 ```
 
 ## Exact values
+Class strings here are decided by the design owner, values in square brackets included. Copy them as written; they are not a reason to block.
+
 ```tsx
 <main className={`${c.done} animate-enter`}>
   <h1 ref tabIndex={-1}>{title}</h1>
