@@ -43,7 +43,7 @@ npm run typecheck && npm run lint
 npx tsx docs/spec/checks/T-002.ts    # prints "T-002 ok", exits 0
 git status --porcelain -uall -- . ':!docs/spec'   # only the paths above
 ```
-- [ ] `npm run dev` with the DATABASE_URL pair and `AUTH_SECRET=dev`, as `expert` (seed password `changeme`): adding a multiple-choice question and editing it still redirects to the list.
+- [ ] `npx next dev -p 3952` with the DATABASE_URL pair and `AUTH_SECRET=dev`, as `expert` (password `expert12345`): adding a multiple-choice question and editing it still redirects to the list.
 
 ## If blocked
 Stop. Append the question to docs/spec/BLOCKED.md with this card's ID and spec line. Do not guess or ship a simpler version.

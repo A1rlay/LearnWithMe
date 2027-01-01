@@ -45,7 +45,7 @@ npm run typecheck && npm run lint
 DATABASE_URL=postgresql://postgres:dev@localhost:5544/lwm DATABASE_URL_UNPOOLED=postgresql://postgres:dev@localhost:5544/lwm npx tsx docs/spec/checks/T-003.ts    # prints "T-003 ok", exits 0
 git status --porcelain -uall -- . ':!docs/spec'   # only the paths above
 ```
-- [ ] Browser (`npm run dev` with the DATABASE_URL pair and `AUTH_SECRET=dev`), signed in as a new test learner: submitting a quiz still shows the review screen.
+- [ ] Browser (`npx next dev -p 3953` with the DATABASE_URL pair and `AUTH_SECRET=dev`), signed in as a new test learner: submitting a quiz still shows the review screen.
 
 ## If blocked
 Stop. Append the question to docs/spec/BLOCKED.md with this card's ID and spec line. Do not guess or ship a simpler version.
