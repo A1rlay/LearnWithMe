@@ -128,6 +128,10 @@ export async function getPendingReviews(
   return { items, nextCursor, total };
 }
 
+export async function countPendingReviews(subjectIds: string[] | undefined): Promise<number> {
+  return prisma.qMAnswer.count({ where: pendingWhere(subjectIds) });
+}
+
 export async function gradeOpenAnswer(
   answerId: string,
   isCorrect: boolean,

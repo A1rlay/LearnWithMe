@@ -36,6 +36,6 @@ Contract: `reference/design-system.md`, `reference/copy-home-quiz.md`, `referenc
 - [x] T-023 results page margins, plain right answer, one page edge (after T-020 to T-022)
 - [ ] T-024 Studio: write and edit the five newer question types
 - [ ] T-025 team game: show answer (after T-024)
-- [ ] T-026 Studio: "To review" page and nav item
+- [x] T-026 Studio: "To review" page and nav item
 - [x] T-027 spelling: not-saved message and "Save again"
 - [x] T-028 video checkpoint: failure messages
