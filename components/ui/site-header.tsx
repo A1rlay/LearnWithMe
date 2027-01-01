@@ -44,7 +44,7 @@ export async function SiteHeader() {
                 placement="below"
                 linkClassName="flex rounded-full transition-opacity hover:opacity-85"
               >
-                <Avatar name={session.name} username={session.username || session.name} size={36} />
+                <Avatar name={session.name} username={session.username || session.name} size={36} mine />
               </ProfileMenu>
               <form action={logoutAction} className="hidden wide:block">
                 <button type="submit" className={link}>Sign out</button>

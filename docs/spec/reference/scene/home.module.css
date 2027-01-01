@@ -56,10 +56,13 @@
 .long[data-ready] ol { display: contents; }
 .place { border-radius: 6px; text-align: left; }
 .long[data-ready] .place { position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 18px; line-height: 1.2; font-weight: 600; text-shadow: 0 1px 6px var(--lwm-halo); text-decoration: underline transparent 2px; text-underline-offset: 6px; transition: text-decoration-color var(--dur-base); }
+.name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 18px; line-height: 1.2; font-weight: 600; text-shadow: 0 1px 6px var(--lwm-halo); text-decoration: underline transparent 2px; text-underline-offset: 6px; transition: text-decoration-color var(--dur-base); padding-bottom: 8px; }
 .place:hover .name { text-decoration-color: color-mix(in oklab, var(--lwm-fg) 55%, transparent); }
 .place[aria-pressed="true"] .name { text-decoration-color: var(--lwm-accent); }
-.count { display: block; margin-top: 7px; font-size: 15px; line-height: 1.2; color: var(--lwm-muted); text-shadow: 0 1px 6px var(--lwm-halo); }
+.count { display: block; margin-top: -1px; font-size: 15px; line-height: 1.2; color: var(--lwm-muted); text-shadow: 0 1px 6px var(--lwm-halo); }
+.long [data-part] { font-size: 15px; line-height: 1.2; font-weight: 600; text-shadow: 0 0 2px var(--lwm-halo), 0 0 4px var(--lwm-halo), 0 0 9px var(--lwm-halo); }
+.long [data-who="me"] { color: var(--lwm-accent); }
+.long [data-who="him"] { color: var(--lwm-buddy); }
 .inside { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; min-height: 52px; margin: -6px var(--edge) 0; }
 .inside p { font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
 
@@ -71,6 +74,7 @@
 .key canvas { width: 90px; height: 90px; margin: -36px -34px -20px -30px; }
 .skill { position: relative; display: grid; grid-template-columns: 1fr 74px; column-gap: 16px; align-items: end; }
 .skill + .skill { margin-top: 26px; }
+@media (max-width: 699px) { .skill { padding-top: 24px; } }
 .skill h3, .later h3 { font-size: 19px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
 .skill h3 { position: absolute; z-index: 1; left: 0; top: 0; }
 .road { position: relative; height: 118px; }

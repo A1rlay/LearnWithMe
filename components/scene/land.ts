@@ -488,6 +488,7 @@ export function startLand(m: SceneModel, view: View, { root, moon, places, onRea
     const close = him && abs(him.sx - me.sx) < 64 && abs(him.sy - me.sy) < 40;
     tag(close ? { ...me, sx: me.sx - 12 } : me, "You", "me");
     if (w && him) tag(close ? { ...him, sx: him.sx + (him.sx < me.sx ? -14 : 14) } : him, w.name, "him");
+    const names = labels.map((n) => n.getBoundingClientRect());
     m.steps.forEach((s, i) => {
       const ls = rows[i].length ? rows[i] : [{ ...L.put(...L.center(key(i))), lit: false, step: i }], low = max(...ls.map((l) => l.sy));
       if (across) {
@@ -500,6 +501,8 @@ export function startLand(m: SceneModel, view: View, { root, moon, places, onRea
       const by = [...ls].sort((a, b) => a.sx - b.sx), last = by[by.length - 1], l = by[0].sx - by[0].s * 0.1, r = last.sx + last.s * 0.1, left = (i - here) % 2 === 0 && l > 34;
       const b = label("stone", String(s.number), `${left ? `right:${round(W - l + 4)}px` : `left:${round(min(r + 6, W - 40))}px`};top:${round((left ? by[0] : last).sy - 29)}px`);
       b.dataset.step = String(i);
+      const a = b.getBoundingClientRect(), hit = names.find((n) => a.left < n.right && n.left < a.right && a.top < n.bottom && n.top < a.bottom);
+      if (hit) b.style.translate = `${round(a.left + a.right < hit.left + hit.right ? hit.left - a.right - 2 : hit.right - a.left + 2)}px 0`;
       if (picked === i) b.dataset.on = "";
       b.onclick = () => onPick?.(i);
     });

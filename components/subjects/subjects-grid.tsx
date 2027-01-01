@@ -24,7 +24,7 @@ export function SubjectsGrid({ subjects, headingLevel }: { subjects: SubjectCard
             >
               <div className="flex items-start justify-between gap-3">
                 <Heading className="font-display text-3xl text-fg">{s.name}</Heading>
-                <span className="chip font-mono">{activities} {activities === 1 ? "activity" : "activities"}</span>
+                <span className="chip font-mono shrink-0 whitespace-nowrap">{activities} {activities === 1 ? "activity" : "activities"}</span>
               </div>
               {s.description && <p className="text-sm leading-relaxed text-muted">{s.description}</p>}
               {s.skills.length > 0 && (

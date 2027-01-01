@@ -1,5 +1,5 @@
 /** Initials avatar; hue is stable per username so people are recognisable. */
-export function Avatar({ name, username, size = 40 }: { name: string; username: string; size?: number }) {
+export function Avatar({ name, username, size = 40, mine = false }: { name: string; username: string; size?: number; mine?: boolean }) {
   const initials =
     name
       .split(/\s+/)
@@ -17,9 +17,9 @@ export function Avatar({ name, username, size = 40 }: { name: string; username: 
         width: size,
         height: size,
         fontSize: size * 0.38,
-        background: `hsl(${h} 45% 24%)`,
-        color: `hsl(${h} 80% 82%)`,
-        boxShadow: `0 0 0 1px hsl(${h} 50% 40% / 0.5)`,
+        background: mine ? "var(--lwm-accent)" : `hsl(${h} 45% 24%)`,
+        color: mine ? "var(--lwm-on-accent)" : `hsl(${h} 80% 82%)`,
+        boxShadow: mine ? "none" : `0 0 0 1px hsl(${h} 50% 40% / 0.5)`,
       }}
     >
       {initials}
