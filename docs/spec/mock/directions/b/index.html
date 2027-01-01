@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today · Learn with me</title>
+<meta name="description" content="Direction B, the night walk: a design sketch of the home screen.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground: #0a1617;
+  --night: #0d1d2c;
+  --paper: #f5ecd9;
+  --paper-2: #c4cdc4;
+  --line: rgb(214 226 214 / .17);
+  --lantern: #ffc46b;
+  --lantern-hi: #ffd693;
+  --on-lantern: #231706;
+  --moon: #d9ece4;
+  --r-btn: 14px 14px 14px 4px;
+  --r-s: 6px;
+  --fast: 140ms; --base: 240ms; --light: 620ms;
+  --out: cubic-bezier(.2, .7, .2, 1);
+  --edge: clamp(20px, 5vw, 72px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--ground); color-scheme: dark; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 17px/1.5 "National Park", "Trebuchet MS", sans-serif; color: var(--paper); overflow-x: clip; }
+::selection { background: var(--lantern); color: var(--on-lantern); }
+a, button { color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+ul, ol { list-style: none; padding: 0; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--lantern); outline-offset: 4px; border-radius: var(--r-s); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 20; background: var(--lantern); color: var(--on-lantern); padding: 12px 18px; border-radius: var(--r-s); }
+.skip:focus { top: 12px; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- navigation ---------- */
+.top { position: absolute; inset: 0 0 auto; z-index: 6; display: flex; align-items: center; gap: 36px; padding: 20px var(--edge); }
+.mark { font-weight: 600; font-size: 20px; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.mark svg { width: 25px; height: 27px; }
+.nav { display: flex; gap: 6px; }
+.nav a { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; text-decoration: none; color: var(--paper); border-radius: var(--r-s); transition: color var(--fast); }
+.nav a svg { display: none; }
+.nav a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--lantern); opacity: 0; transition: opacity var(--base) var(--out); }
+.nav a:hover::after { opacity: .5; }
+.nav a[aria-current]::after { opacity: 1; }
+.nav a[aria-current] { font-weight: 600; }
+.nav b { font-weight: 600; font-size: 14px; color: var(--lantern); font-variant-numeric: tabular-nums; }
+.tools { display: flex; align-items: center; gap: 6px; }
+.tool { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: background-color var(--fast); text-decoration: none; }
+.tool:hover { background: rgb(245 236 217 / .12); }
+.face { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: #8a4030; color: #fff3e2; }
+
+/* ---------- the land ---------- */
+.land { position: relative; isolation: isolate; overflow: clip; }
+.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.land .base, .land .things, .land .tag, .land .stone, .land .place { opacity: 0; transition: opacity var(--light) var(--out); }
+.land.ready :is(.base, .things, .tag, .stone, .place) { opacity: 1; }
+.carry { animation: breathe 4.2s ease-in-out infinite alternate; }
+.picked, .kindle { opacity: 0; transition: opacity var(--light) var(--out); }
+.picked.on, .kindle.on { opacity: 1; }
+@keyframes breathe { 0% { opacity: .84 } 35% { opacity: .97 } 60% { opacity: .9 } 100% { opacity: 1 } }
+.tag { position: absolute; z-index: 3; font-size: 15px; line-height: 1.2; font-weight: 600; white-space: nowrap; transform: translate(-50%, 0); text-shadow: 0 1px 6px #07100f, 0 0 2px #07100f; pointer-events: none; }
+
+.hero { height: clamp(780px, 100svh, 1040px); background: var(--night); }
+.hero .copy { position: absolute; z-index: 4; left: var(--edge); top: 128px; width: 500px; }
+h1 { font-size: 68px; line-height: 1; letter-spacing: -.022em; }
+.support { margin-top: 18px; font-size: 20px; line-height: 1.4; }
+.do { margin-top: 44px; }
+.btn { display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 26px; background: var(--lantern); color: var(--on-lantern); border-radius: var(--r-btn); font-size: 20px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color var(--fast), transform var(--fast) var(--out); }
+.btn svg { transition: transform var(--base) var(--out); }
+.btn:hover { background: var(--lantern-hi); }
+.btn:hover svg { transform: translateX(4px); }
+.btn:active { transform: translateY(1px); background: #f2b455; }
+.btn:focus-visible { border-radius: var(--r-btn); outline-color: var(--paper); }
+.where { margin-top: 16px; line-height: 1.45; }
+.where span { display: block; }
+.where span + span { color: var(--paper-2); }
+
+/* numbers standing on the path */
+.stone { position: absolute; z-index: 3; min-width: 32px; min-height: 32px; padding: 3px 6px; display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15px; line-height: 1.2; font-weight: 600; border-radius: var(--r-s); text-shadow: 0 1px 5px #07100f, 0 0 2px #07100f; }
+.stone em { font-style: normal; font-weight: 500; opacity: .0; transform: translateX(-4px); transition: opacity var(--base) var(--out), transform var(--base) var(--out); }
+.stone:hover em, .stone:focus-visible em, .stone[aria-pressed=true] em { opacity: 1; transform: none; }
+.stone[aria-pressed=true] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+.leo { position: absolute; z-index: 4; width: 262px; }
+.leo p { text-shadow: 0 1px 8px #07100f; }
+.leo .who { font-size: 15px; color: var(--paper-2); }
+.leo .who b { color: var(--paper); font-weight: 600; }
+.leo q { display: block; margin: 4px 0 2px; font-size: 19px; line-height: 1.35; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--lantern); text-decoration-thickness: 2px; text-underline-offset: 6px; transition: color var(--fast), text-underline-offset var(--fast); }
+.link:hover { color: var(--lantern-hi); text-underline-offset: 8px; }
+
+.foot { position: absolute; z-index: 4; left: var(--edge); bottom: 34px; width: 500px; }
+.ana { max-width: 440px; }
+.ana q { display: block; font-size: 19px; line-height: 1.4; text-wrap: pretty; }
+.ana p { margin-top: 6px; font-size: 15px; color: var(--paper-2); }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 26px; max-width: 470px; border-top: 1px solid var(--line); }
+.week li { position: relative; padding-top: 12px; font-size: 15px; line-height: 1.35; color: var(--paper-2); }
+.week li b { display: block; min-height: 1.35em; font-weight: 600; color: var(--paper); }
+.week li::before { content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; }
+.week .yes::before { background: var(--lantern); box-shadow: 0 0 10px 2px rgb(255 196 107 / .5); }
+.week .now::before { background: var(--ground); border: 2px solid var(--paper); width: 9px; height: 9px; top: -5px; }
+.week .now { color: var(--paper); }
+
+/* ---------- her path, the long view ---------- */
+.path { position: relative; padding-top: 72px; background: var(--ground); }
+.path > header { position: relative; z-index: 3; padding: 0 var(--edge); display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+h2 { font-size: 46px; line-height: 1.05; letter-spacing: -.018em; }
+.reach { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-top: -36px; }
+.reach::-webkit-scrollbar { display: none; }
+.long { height: 600px; min-width: 100%; }
+.place { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; align-items: center; border-radius: var(--r-s); }
+.place span { display: block; line-height: 1.2; text-shadow: 0 1px 6px #07100f; }
+.place .n { font-size: 18px; font-weight: 600; text-decoration: underline transparent 2px; text-underline-offset: 6px; transition: text-decoration-color var(--base); }
+.place:hover .n { text-decoration-color: rgb(217 236 228 / .55); }
+.place[aria-pressed=true] .n { text-decoration-color: var(--lantern); }
+.place .c { margin-top: 7px; font-size: 15px; color: var(--paper-2); }
+.inside { position: relative; z-index: 3; margin: -34px var(--edge) 0; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; }
+.inside p { font-size: 20px; line-height: 1.35; }
+.below { background: linear-gradient(180deg, var(--ground), #10211f 45%, #132826); }
+.skills { display: grid; grid-template-columns: 4fr 8fr; gap: 32px 48px; padding: 76px var(--edge) 110px; }
+h3 { font-size: 28px; line-height: 1.15; letter-spacing: -.01em; }
+.key { margin-top: 14px; color: var(--paper-2); font-size: 16px; }
+.key i { display: inline-block; vertical-align: .08em; margin-right: 8px; }
+.key span { display: block; }
+.was { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--moon); background: var(--ground); }
+.is { width: 14px; height: 14px; border-radius: 50%; background: var(--lantern); box-shadow: 0 0 14px 3px rgb(255 196 107 / .45); }
+.skills li { display: grid; grid-template-columns: 200px 1fr 64px; gap: 20px; align-items: center; min-height: 58px; font-size: 18px; }
+.skills li + li { border-top: 1px solid var(--line); }
+.trail { position: relative; height: 20px; }
+.trail::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; border-top: 2px dotted rgb(214 226 214 / .3); }
+.trail::after { content: ""; position: absolute; left: calc(var(--was) * 1%); width: calc((var(--now) - var(--was)) * 1%); top: 8px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgb(255 196 107 / .25), var(--lantern)); }
+.trail i { position: absolute; z-index: 1; top: 10px; translate: -50% -50%; }
+.trail .was { left: calc(var(--was) * 1%); } .trail .is { left: calc(var(--now) * 1%); }
+.trail small { position: absolute; top: 18px; left: calc(var(--was) * 1%); translate: -50% 0; font-size: 14px; line-height: 1; color: var(--paper-2); font-variant-numeric: tabular-nums; }
+.pct { font-weight: 600; font-size: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+.skills .none { grid-column: 2 / -1; color: var(--paper-2); font-size: 16px; }
+
+@media (max-width: 1099px) {
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .top { padding: 10px 14px 0 20px; }
+  .mark { font-size: 18px; }
+  .nav { position: fixed; inset: auto 0 0; z-index: 10; gap: 0; justify-content: space-around; background: #0d1b1c; border-top: 1px solid var(--line); padding: 0 6px env(safe-area-inset-bottom); }
+  .nav a { flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-height: 65px; padding: 0; font-size: 14px; line-height: 1; color: var(--paper-2); }
+  .nav a[aria-current] { color: var(--paper); }
+  .nav a svg { display: block; }
+  .nav a::after { top: 0; bottom: auto; left: 26%; right: 26%; }
+  .nav b { position: absolute; top: 8px; left: calc(50% + 15px); line-height: 1; }
+  .hero { height: calc(100svh - 66px); min-height: 640px; max-height: 860px; }
+  .hero .copy { inset: 74px 20px 20px; width: auto; display: flex; flex-direction: column; pointer-events: none; }
+  .hero .copy a { pointer-events: auto; }
+  h1 { font-size: 42px; }
+  .support { margin-top: 10px; font-size: 17px; }
+  .do { margin-top: auto; }
+  .btn { width: 100%; max-width: 440px; justify-content: space-between; padding: 8px 20px; min-height: 58px; font-size: 19px; }
+  .where { margin-top: 12px; font-size: 16px; }
+  .leo, .foot { position: static; width: auto; margin: 0 20px; }
+  .leo { padding: 30px 0 22px; }
+  .leo q { font-size: 21px; }
+  .foot { padding: 26px 0 8px; border-top: 1px solid var(--line); }
+  .ana q { font-size: 19px; }
+  .week { margin-top: 32px; max-width: none; }
+  .week li { font-size: 14px; }
+  .path { padding-top: 60px; }
+  h2 { font-size: 34px; }
+  .reach { scroll-snap-type: x proximity; margin-top: -14px; }
+  .long { height: 430px; min-width: 0; }
+  .place { scroll-snap-align: center; }
+  .inside { margin-top: -6px; }
+  .skills { grid-template-columns: 1fr; gap: 20px; padding: 52px 20px 64px; }
+  .skills li { grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0 22px; }
+  .skills li .trail { grid-column: 1 / -1; grid-row: 2; }
+  .skills .none { grid-column: 1 / -1; }
+  .skills li:has(.none) { padding-bottom: 14px; }
+  .stone em { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .land .base, .land .things, .land .tag, .land .stone, .land .place { opacity: 0; transition: opacity var(--light) var(--out); }
+.land.ready :is(.base, .things, .tag, .stone, .place) { opacity: 1; }
+.carry { animation: none; }
+  .btn:hover svg, .stone em { transform: none; transition: opacity var(--fast); }
+  .btn { transition: background-color var(--fast); }
+  .picked, .kindle { transition-duration: var(--fast); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="#main"><svg viewBox="0 0 25 27" aria-hidden="true"><path d="M7 27V7.5a5.5 5.5 0 0 1 11 0V9" fill="none" stroke="#f5ecd9" stroke-width="2.2" stroke-linecap="round"/><path d="M14 11.5h8l1.4 8.5a2 2 0 0 1-2 2.3h-6.800a2 2 0 0 1-2-2.300z" fill="#ffc46b"/></svg>Learn with me</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#main" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.500 9l2 2M19.500 9l-2 2"/></svg>Today</a>
+    <a href="#subjects"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.500c3-1 5.500-.5 8 1.500 2.500-2 5-2.500 8-1.500V18c-3-1-5.500-.5-8 1.500C9.500 17.500 7 17 4 18zM12 7v12"/></svg>Subjects</a>
+    <a href="#buddies"><svg class="i" viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 19c.4-4 2.500-6 6-6s5.600 2 6 6M15.500 5.200a3.200 3.200 0 0 1 0 5.700M17.500 13.600c2.400.7 3.700 2.500 4 5.400"/></svg>Buddies <b>1<span class="sr"> request</span></b></a>
+    <a href="#messages"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11.500H10.500L6 20v-3.500H4z"/></svg>Messages <b>2<span class="sr"> unread</span></b></a>
+  </nav>
+  <div class="tools">
+    <button class="tool" type="button" aria-label="Switch to the light theme"><svg class="i" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></button>
+    <a class="tool" href="#profile" aria-label="Sofia Reyes, your profile"><span class="face">SR</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="land hero" id="hero" aria-labelledby="h1">
+    <canvas class="base" role="img" aria-label="Your path in Programming at night. The lamps of steps 1 and 2 are lit. You stand at step 3, Leo is a little further on, and the lamps of steps 4 to 6 wait unlit up the hill."></canvas>
+    <canvas class="carry" aria-hidden="true"></canvas><canvas class="kindle" aria-hidden="true"></canvas><canvas class="picked" aria-hidden="true"></canvas><canvas class="things" aria-hidden="true"></canvas>
+    <div class="copy">
+      <h1 id="h1">One more this week, Sofia.</h1>
+      <p class="support">You've done 2 of 3. Leo has done 1 of 3.</p>
+      <div class="do">
+        <a class="btn" id="go" href="#quiz">Continue: Counting with for <svg class="i" viewBox="0 0 24 24" style="stroke-width:2.200" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="where"><span>Quiz, 6 questions</span><span>Programming, step 3 of 6, “Repeating things”</span></p>
+      </div>
+    </div>
+    <div id="leoAt"></div>
+  </section>
+  <section class="leo" id="leo" aria-label="Your buddy">
+    <p class="who"><b>Leo Park</b> practised yesterday</p>
+    <q>While loops got me. Want to go over it tonight?</q>
+    <a class="link" href="#messages">Reply to Leo</a>
+  </section>
+  <section class="foot" id="foot" aria-label="From your expert, and this week">
+    <div class="ana"><q>Say each loop out loud before you run it. It sounds silly and it works.</q><p>Made by Ana Torres, your Programming expert</p></div>
+    <ol class="week" id="week" aria-label="This week"></ol>
+  </section>
+
+  <section class="path" id="path" aria-labelledby="h2">
+    <header><h2 id="h2">Your path in Programming</h2></header>
+    <div class="reach" id="reach" tabindex="-1">
+      <div class="land long" id="long">
+        <canvas class="base" role="img" aria-label="The same path seen from the side, with its six steps from left to right."></canvas>
+        <canvas class="carry" aria-hidden="true"></canvas><canvas class="kindle" aria-hidden="true"></canvas><canvas class="picked" aria-hidden="true"></canvas><canvas class="things" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="inside"><p id="inside" aria-live="polite"></p><a class="link" href="#activities">See all 15 activities</a></div>
+    <div class="below"><div class="skills">
+      <div><h3>Your skills</h3><p class="key"><span><i class="is"></i>% correct right now</span><span><i class="was"></i>30 days ago</span></p></div>
+      <ul id="skills"></ul>
+    </div></div>
+  </section>
+</main>
+
+<script>
+/* ---------- course data: everything in the picture comes from here ---------- */
+let STEPS = [['First steps', 4, 4], ['Making decisions', 2, 2], ['Repeating things', 0, 2], ['Lists and functions', 0, 3], ['Finding bugs', 0, 2], ['How the web works', 0, 2]]
+  .map(([name, done, of]) => ({ name, done, of }));
+const SKILLS = [['Programming basics', 80, 62], ['Logic and conditions', 65, 50], ['Loops', 72, 45], ['Debugging'], ['Web basics']];
+const WEEK = [['Mon', 'Sofia'], ['Tue'], ['Wed', 'Sofia'], ['Thu', 'Leo'], ['Fri', '', 1], ['Sat'], ['Sun']];
+const test = +new URLSearchParams(location.search).get('steps');            // ?steps=3..12 shows the same land for another course
+if (test >= 3 && test <= 12) STEPS = Array.from({ length: test }, (_, i) => ({ name: 'Step name', of: 2 + (i * 7) % 3, done: i < 2 ? 2 + (i * 7) % 3 : 0 }));
+const HERE = STEPS.findIndex(s => s.done < s.of), N = STEPS.length;
+
+/* ---------- small maths ---------- */
+const { min, max, abs, floor, sqrt, exp, log, sin, pow, PI } = Math;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
+const ease = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s), s ^= s + Math.imul(s ^ s >>> 7, 61 | s)) ^ s >>> 14) >>> 0;
+const R = rng(7), rnd = () => R() / 4294967296, GRID = Float32Array.from({ length: 65536 }, rnd);
+const noise = (x, y) => {
+  const i = floor(x), j = floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+  const a = (i & 255) | (j & 255) << 8, b = (i + 1 & 255) | (j & 255) << 8, c = (i & 255) | (j + 1 & 255) << 8, d = (i + 1 & 255) | (j + 1 & 255) << 8;
+  return (GRID[a] * (1 - u) + GRID[b] * u) * (1 - v) + (GRID[c] * (1 - u) + GRID[d] * u) * v;
+};
+const fbm = (x, y, o = 3) => { let s = 0, a = .5, t = 0; while (o--) { s += noise(x, y) * a; t += a; a *= .5; x = x * 2.03 + 17; y = y * 2.03 + 9; } return s / t; };
+
+/* ---------- trees: a few drawn once, then planted in the land with real depth ---------- */
+const TREES = Array.from({ length: 6 }, (_, k) => [176, 60, 26].map(h => {
+  const w = floor(h * .62), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
+  const r = rng(40 + k), q = () => r() / 4294967296; g.scale(h / 176, h / 176);
+  const W = 109, m = W / 2; g.fillStyle = 'rgb(70,0,0)'; g.fillRect(m - 2, 120, 4, 56);
+  if (k < 4) for (let y = 4; y < 164; y += 3.4) {
+    const s = pow(y / 168, .84) * (36 + k * 3) * (.72 + .4 * abs(sin(y * .19 + k)));
+    for (const d of [-1, 1]) { const l = s * (.65 + q() * .5); g.fillStyle = `rgb(${90 + q() * 110 | 0},0,0)`; g.beginPath(); g.moveTo(m, y - 5); g.lineTo(m + d * l, y + 5 + q() * 6); g.lineTo(m + d * l * .55, y + 6); g.lineTo(m, y + 7); g.fill(); }
+  } else for (let n = 0; n < 420; n++) {
+    const a = q() * PI * 2, e = sqrt(q()), x = m + Math.cos(a) * e * 44, y = 72 + sin(a) * e * 62 + noise(x * .07 + k * 9, 3) * 16 - 8;
+    g.fillStyle = `rgb(${clamp(150 - (y - 50) * .8 + q() * 60, 70, 210) | 0},0,0)`; g.beginPath(); g.ellipse(x, y, 4 + q() * 5, 2.500 + q() * 3, q() * 3, 0, 7); g.fill();
+  }
+  return { w, h, px: g.getImageData(0, 0, w, h).data };
+}));
+
+/* ---------- the land: one height field, two cameras ---------- */
+function makeLand(el, view) {
+  const W = el.clientWidth, H = el.clientHeight, small = innerWidth <= 1099, q = small ? min(devicePixelRatio || 1, 1.5) : 1;
+  const w = floor(W * q), h = floor(H * q), o = view(W, H, small), { f, cx, hor, cam, across } = o;
+  // the path as knots: for the walk they are keyed by depth, for the long view by distance across
+  const K = o.knots.map(k => ({ x: (k.sx - cx) * k.d / f, z: k.d, y: cam - (k.sy - hor) * k.d / f })).sort((a, b) => across ? a.x - b.x : a.z - b.z);
+  const keyOf = across ? k => k.x : k => log(k.z), k0 = keyOf(K[0]), k1 = keyOf(K.at(-1)), LUT = 1600, lc = new Float32Array(LUT + 1), ly = new Float32Array(LUT + 1);
+  for (let i = 0, s = 0; i <= LUT; i++) {
+    const key = k0 + (k1 - k0) * i / LUT; while (s < K.length - 2 && key > keyOf(K[s + 1])) s++;
+    const t = clamp((key - keyOf(K[s])) / (keyOf(K[s + 1]) - keyOf(K[s]))), e = t * t * (3 - 2 * t);
+    lc[i] = across ? mix(K[s].z, K[s + 1].z, e) : mix(K[s].x, K[s + 1].x, e); ly[i] = mix(K[s].y, K[s + 1].y, across ? e : t);
+  }
+  const at = (x, z) => clamp(((across ? x : log(z)) - k0) / (k1 - k0)) * LUT | 0;
+  const half = z => .75 + .013 * z;
+  const height = (x, z) => {
+    const i = at(x, z), side = across ? z - lc[i] : x - lc[i], c = abs(side), off = ease(half(z) * 1.2, half(z) * 3 + 9, c);
+    let y = ly[i];
+    if (across) y += side < 0 ? side * .1 - off * 1.2 * fbm(x * .12, z * .12, 2) : off * (fbm(x * .035 + 5, z * .035, 3) - .34) * min(26, c * .34);
+    else y += off * ((fbm(x * .03 + 31, z * .03, 3) - .36) * min(z * .2, 30) + (side < 0 ? min(c * .05, 5) * ease(10, 40, z) : 0));
+    const far = ease(o.end, o.end * 1.9, z); if (far) y += far * (o.peak * (.35 + pow(fbm(x * .011 + 3, z * .006, 4), 1.5) * 2) - y * .5);
+    return y;
+  };
+  const Z = new Float32Array(w * h).fill(1e9), T = new Float32Array(w * h), S = new Float32Array(w * h);   // depth, brightness of surface, slope light
+  const fq = f * q, hq = hor * q, cq = cx * q, grow = 1.0115;
+  for (let X = 0; X < w; X++) {
+    let top = h, pz = o.near, ph = height((X - cq) * pz / fq, pz);
+    for (let z = o.near; z < o.end * 4.2 && top > 0; z *= grow) {
+      const x = (X - cq) * z / fq, y = height(x, z), sy = hq + (cam - y) * fq / z;
+      if (sy < top) {
+        const lit = clamp(.5 - (y - ph) / (z - pz + .001) * .5 + (height(x + z * .012, z) - y) / (z * .012) * .55), a = max(0, sy | 0), n = top - a;
+        for (let Y = a, k = 0; Y < top; Y++, k++) { const p = Y * w + X; Z[p] = mix(z, pz, k / n); S[p] = lit; }
+        top = a;
+      }
+      pz = z; ph = y;
+    }
+  }
+  // plant trees, never in front of the path
+  const line = []; for (let i = 0; i <= LUT; i += 8) { const key = k0 + (k1 - k0) * i / LUT, z = across ? lc[i] : exp(key), x = across ? key : lc[i]; line.push([cx + x * f / z, hor + (cam - ly[i]) * f / z, z]); }
+  const isTree = new Uint8Array(w * h), r2 = rng(o.seed), q2 = () => r2() / 4294967296;
+  for (let n = 0; n < o.trees; n++) {
+    const z = o.near * 1.5 * pow(o.end * 2.6 / o.near / 1.5, pow(q2(), .8)), sx = (q2() * 1.1 - .05) * W, x = (sx - cx) * z / f, i = at(x, z), c = abs(across ? z - lc[i] : x - lc[i]);
+    const kind = q2() * (z > o.end * .7 ? 4 : 6) | 0, pick = q2(), tall = (kind < 4 ? 6.500 : 5) * (.6 + q2() * .7) * min(1, .55 + z / 90);
+    if (c < half(z) * 2 + 2.500 || fbm(x * .05 + 60, z * .05, 2) < .5 - z * .0006 + pick * .08) continue;
+    const y = height(x, z), sy = hor + (cam - y) * f / z, px = tall * f / z, wide = px * .31;
+    if (o.keep && o.keep(sx, sy, px)) continue;
+    if (line.some(([a, b, d]) => d > z - 1 && abs(a - sx) < wide + 16 && b > sy - px - 6 && b < sy + 40 + px * .1)) continue;
+    const H2 = px * q, t = TREES[kind][H2 > 70 ? 0 : H2 > 26 ? 1 : 2], sc = t.h / H2, W2 = t.w / sc, X0 = sx * q - W2 / 2, Y0 = sy * q - H2 * .97;
+    for (let Y = max(0, Y0 | 0); Y < min(h, Y0 + H2); Y++) for (let X = max(0, X0 | 0); X < min(w, X0 + W2); X++) {
+      const u = (X - X0) * sc | 0, v = (Y - Y0) * sc | 0; if (u < 0 || v < 0 || u >= t.w || v >= t.h) continue;
+      const s = (v * t.w + u) * 4, p = Y * w + X; if (t.px[s + 3] > 110 && z < Z[p]) { Z[p] = z; S[p] = t.px[s] / 255; isTree[p] = 1; }
+    }
+  }
+  // colour: sky, then ground by light, path and mist. Few tones, soft steps, paper grain.
+  const base = el.querySelector('.base'); base.width = w; base.height = h; const g = base.getContext('2d'), im = g.createImageData(w, h), D = im.data;
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+    const p = Y * w + X, z = Z[p], sx = X / q, sy = Y / q, grain = (noise(sx * .9, sy * .9) - .5) * 5 + (noise(sx * .035, sy * .8) - .5) * 5; let r, G, b;
+    if (z > 1e8) {
+      const v = clamp(sy / o.sky), a = ease(0, .8, v), c = ease(.55, 1.05, v), glow = pow(clamp((v - .62) / .42), 1.8) * (.55 + .45 * exp(-pow((sx - o.glow) / (W * .34), 2)));
+      r = mix(mix(9, 24, a), 74, c); G = mix(mix(24, 62, a), 112, c); b = mix(mix(42, 88, a), 122, c);
+      r = mix(r, 226, glow * .8); G = mix(G, 176, glow * .74); b = mix(b, 122, glow * .6);
+      const cl = ease(.53, .72, fbm(sx * .0042 + 8, sy * .034, 4)) * ease(.08, .5, v) * .34; r = mix(r, 15 + glow * 110, cl); G = mix(G, 38 + glow * 62, cl); b = mix(b, 58 + glow * 30, cl);
+      T[p] = 0;
+    } else {
+      const x = (X - cq) * z / fq, wy = cam - (Y - hq) * z / fq; let t, pathy = 0;
+      if (isTree[p]) { t = S[p]; r = 7 + t * 17; G = 21 + t * 32; b = 23 + t * 27; T[p] = .22 + t * .6; }
+      else {
+        const det = fbm(x * 1.1, z * .8, 2), tuft = noise(x * 5.500, z * 2.200); t = clamp(S[p] * .8 + (det - .5) * .55 + (tuft - .5) * .22);
+        t = mix(t, floor(t * 5 + .5) / 5, .62);
+        r = 11 + t * 30; G = 29 + t * 47; b = 30 + t * 39;
+        const i = at(x, z), c = abs(across ? z - lc[i] : x - lc[i]), hw = half(z); pathy = (1 - ease(hw * .74, hw * 1.08, c + (det - .5) * hw * .7)) * (1 - ease(o.stop, o.stop * 1.2, z));
+        r = mix(r, 74 + tuft * 30, pathy * .82); G = mix(G, 88 + tuft * 26, pathy * .82); b = mix(b, 84 + tuft * 18, pathy * .82);
+        T[p] = mix(.34 + tuft * .2 + noise(x * 13, z * 5) * .3, .95 + tuft * .2, pathy);
+      }
+      const mist = 1 - exp(-max(0, z - o.clear) / o.fog), low = clamp(1 - (wy - o.low) / 7) * ease(o.clear * 1.2, o.end, z) * (.35 + noise(x * .02, z * .03) * .6), m = clamp(mist + low * (1 - mist) * .6);
+      r = mix(r, 62, m); G = mix(G, 98, m); b = mix(b, 110, m);
+    }
+    const d = o.shade(sx, sy), e = o.fade(sy); r = mix(mix(r, 6, d), 10, e); G = mix(mix(G, 19, d), 22, e); b = mix(mix(b, 25, d), 23, e);
+    const k = grain * (1 - e); D[p * 4] = r + k; D[p * 4 + 1] = G + k; D[p * 4 + 2] = b + k; D[p * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  for (let n = 0; n < W * .07; n++) { const x = q2() * w, y = pow(q2(), 1.4) * o.sky * .7 * q; if (Z[floor(y) * w + floor(x)] > 1e8) { g.fillStyle = `rgba(245,236,217,${.18 + q2() * .5})`; g.beginPath(); g.arc(x, y, (.5 + q2() * .65) * q, 0, 7); g.fill(); } }
+
+  const put = (x, z) => { const y = height(x, z); return { x, y, z, sx: cx + x * f / z, sy: hor + (cam - y) * f / z, s: clamp(f / z, o.least, o.most) }; };
+  // light that really falls on this ground and on these trees
+  const light = (cv, lamps, rgb, power) => {
+    const sc = .5; cv.width = w * sc; cv.height = h * sc; const g = cv.getContext('2d'), im = g.createImageData(cv.width, cv.height), A = new Float32Array(cv.width * cv.height);
+    for (const l of lamps) {
+      const big = l.s * l.z / f, r0 = 2.300 * big * (l.r || 1), reach = r0 * 4.4 * f / l.z * q * sc, lx = l.sx * q * sc, ly2 = l.sy * q * sc, ht = l.y + 1.3 * big;
+      for (let Y = max(0, ly2 - reach | 0); Y < min(cv.height, ly2 + reach); Y++) for (let X = max(0, lx - reach | 0); X < min(cv.width, lx + reach); X++) {
+        const X1 = X / sc | 0, Y1 = Y / sc | 0, p = Y1 * w + X1, z = Z[p]; if (z > 1e8) continue;
+        const a = (X1 - cq) * z / fq - l.x, c = z - l.z, e = cam - (Y1 - hq) * z / fq - ht, d = (a * a + c * c + e * e) / (r0 * r0);
+        if (d < 19) A[Y * cv.width + X] += T[p] * power / pow(1 + d, 1.55) * (1 - d / 19);
+      }
+    }
+    for (let p = 0; p < A.length; p++) if (A[p]) { const a = 1 - exp(-A[p]), e = 1 - o.fade((p / cv.width | 0) / q / sc); im.data[p * 4] = rgb[0]; im.data[p * 4 + 1] = mix(rgb[1], rgb[1] * .78, 1 - a); im.data[p * 4 + 2] = mix(rgb[2], rgb[2] * .6, 1 - a); im.data[p * 4 + 3] = a * 235 * e; }
+    g.putImageData(im, 0, 0);
+  };
+  return { el, W, H, o, put, at, light, half, center: key => { const i = clamp((key - k0) / (k1 - k0)) * LUT | 0; return across ? [key, lc[i]] : [lc[i], exp(key)]; }, base, q };
+}
+
+/* ---------- things that stand on the land ---------- */
+function lamp(g, l, state) {                                                 // state: lit, dark, or pale: the step being looked at
+  const s = l.s, lw = max(1.2, .07 * s), d = l.side || 1; g.save(); g.translate(l.sx, l.sy); g.lineCap = 'round';
+  const gx = d * .42 * s, gy = -1.72 * s, a = .17 * s, hgt = .46 * s;
+  if (state === 'lit') { const c = g.createRadialGradient(gx, gy + hgt / 2, 0, gx, gy + hgt / 2, 1.9 * s); c.addColorStop(0, 'rgba(255,205,120,.62)'); c.addColorStop(.22, 'rgba(255,186,92,.26)'); c.addColorStop(.55, 'rgba(255,170,80,.07)'); c.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = c; g.fillRect(gx - 2 * s, gy - 2 * s, 4 * s, 4.200 * s); }
+  g.strokeStyle = state === 'lit' ? '#2a2015' : '#0a1414'; g.lineWidth = lw; g.beginPath(); g.moveTo(0, .06 * s); g.lineTo(0, -1.78 * s); g.quadraticCurveTo(0, -2.08 * s, d * .22 * s, -2.06 * s); g.quadraticCurveTo(gx, -2.04 * s, gx, gy - .1 * s); g.stroke();
+  if (state !== 'lit') { g.strokeStyle = 'rgba(190,214,208,.5)'; g.lineWidth = max(.7, lw * .28); g.beginPath(); g.moveTo(-lw * .34, 0); g.lineTo(-lw * .34, -1.74 * s); g.stroke(); }
+  g.beginPath(); g.moveTo(gx - a * .8, gy); g.lineTo(gx + a * .8, gy); g.lineTo(gx + a, gy + hgt); g.lineTo(gx - a, gy + hgt); g.closePath();
+  if (state === 'lit') { const c = g.createLinearGradient(0, gy, 0, gy + hgt); c.addColorStop(0, '#ffc873'); c.addColorStop(.6, '#fff3d2'); c.addColorStop(1, '#ffb854'); g.fillStyle = c; }
+  else g.fillStyle = 'rgba(120,152,154,.42)';
+  if (state === 'pale') { const c = g.createRadialGradient(gx, gy + hgt / 2, 0, gx, gy + hgt / 2, 1.5 * s); c.addColorStop(0, 'rgba(214,240,231,.6)'); c.addColorStop(.3, 'rgba(200,232,222,.18)'); c.addColorStop(1, 'rgba(200,232,222,0)'); g.save(); g.fillStyle = c; g.beginPath(); g.arc(gx, gy + hgt / 2, 1.5 * s, 0, 7); g.fill(); g.restore(); g.fillStyle = '#e8f6ef'; g.beginPath(); g.moveTo(gx - a * .8, gy); g.lineTo(gx + a * .8, gy); g.lineTo(gx + a, gy + hgt); g.lineTo(gx - a, gy + hgt); g.closePath(); }
+  g.fill(); g.strokeStyle = state === 'lit' ? '#5a3a14' : '#cfe0d8'; g.lineWidth = max(.9, .035 * s); g.stroke();
+  g.fillStyle = state === 'lit' ? '#3a270f' : '#0f1d1d'; g.beginPath(); g.moveTo(gx - a * 1.2, gy + .02 * s); g.lineTo(gx, gy - .15 * s); g.lineTo(gx + a * 1.2, gy + .02 * s); g.fill(); g.fillRect(gx - a * 1.1, gy + hgt, a * 2.2, .05 * s);
+  g.restore();
+}
+function walker(g, p, who) {                                                 // drawn in units of body height, seen from behind
+  const u = p.s * 2.250, d = who.hand; g.save(); g.translate(p.sx, p.sy); g.scale(u * d, u); g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = 'rgba(4,10,10,.5)'; g.beginPath(); g.ellipse(-.1, .005, .26, .035, 0, 0, 7); g.fill();
+  const shape = (c, pts) => { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) g.bezierCurveTo(...pts.slice(i, i + 6)); g.closePath(); g.fill(); };
+  const lit = (a, b) => { const c = g.createLinearGradient(-.17, 0, .17, 0); c.addColorStop(0, a); c.addColorStop(.55, a); c.addColorStop(1, b); return c; };
+  // legs mid step, boots
+  g.strokeStyle = lit('#121b1f', '#4a3a2b'); g.lineWidth = .088; g.beginPath(); g.moveTo(-.052, -.44); g.quadraticCurveTo(-.066, -.24, -.07, -.05); g.moveTo(.058, -.44); g.quadraticCurveTo(.075, -.26, .062, -.09); g.stroke();
+  g.fillStyle = '#0b1012'; g.beginPath(); g.roundRect(-.125, -.055, .1, .055, .02); g.roundRect(.02, -.1, .092, .055, .02); g.fill();
+  // far arm, coat, pack
+  g.strokeStyle = who.dark; g.lineWidth = .072; g.beginPath(); g.moveTo(-.125, -.765); g.quadraticCurveTo(-.19, -.62, -.155, -.47); g.stroke();
+  const hem = -who.hem; shape(lit(who.dark, who.coat), [-.065, -.845, -.16, -.82, -.16, -.74, -.15, -.62, -.145, -.53, -.17, hem - .06, -.178, hem, -.06, hem + .028, .06, hem + .028, .178, hem, .17, hem - .06, .145, -.53, .15, -.62, .16, -.74, .16, -.82, .065, -.845]);
+  shape(lit(who.pack[0], who.pack[1]), [-.095, -.79, -.05, -.825, .05, -.825, .095, -.79, .118, -.7, .118, -.6, .1, -.53, .05, -.505, -.05, -.505, -.1, -.53, -.118, -.6, -.118, -.7, -.095, -.79]);
+  g.strokeStyle = 'rgba(8,12,12,.55)'; g.lineWidth = .012; g.beginPath(); g.moveTo(-.1, -.69); g.quadraticCurveTo(0, -.665, .1, -.69); g.stroke();
+  // arm with the lantern
+  g.strokeStyle = lit(who.dark, who.edge); g.lineWidth = .074; g.beginPath(); g.moveTo(.128, -.765); g.quadraticCurveTo(.215, -.665, .262, -.585); g.stroke(); g.fillStyle = '#d99a63'; g.beginPath(); g.arc(.272, -.572, .029, 0, 7); g.fill();
+  // neck, head, hair
+  g.fillStyle = '#9a6844'; g.fillRect(-.03, -.88, .06, .06);
+  shape(lit(who.hair, who.hairLit), [-.072, -.93, -.082, -1.02, .082, -1.02, .074, -.93, .07, -.885, .04, -.868, 0, -.868, -.04, -.868, -.066, -.885, -.072, -.93]);
+  if (who.bun) { g.fillStyle = lit(who.hair, who.hairLit); g.beginPath(); g.arc(-.004, -1.014, .043, 0, 7); g.fill(); }
+  else { g.fillStyle = lit(who.pack[0], who.edge); g.beginPath(); g.roundRect(-.085, -.882, .17, .052, .026); g.fill(); }
+  // the lantern itself
+  const x = .275, y = -.5, c = g.createRadialGradient(x, y + .04, 0, x, y + .04, .8); c.addColorStop(0, 'rgba(255,214,136,.75)'); c.addColorStop(.16, 'rgba(255,190,98,.32)'); c.addColorStop(.5, 'rgba(255,170,80,.07)'); c.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = c; g.beginPath(); g.arc(x, y + .04, .8, 0, 7); g.fill();
+  g.strokeStyle = '#2a1c0d'; g.lineWidth = .012; g.beginPath(); g.arc(x, y - .03, .04, PI, 0); g.stroke(); g.fillStyle = '#fff0c8'; g.beginPath(); g.roundRect(x - .04, y - .02, .08, .115, .016); g.fill(); g.fillStyle = '#3a270f'; g.fillRect(x - .05, y - .035, .1, .024); g.fillRect(x - .048, y + .09, .096, .018);
+  g.restore();
+}
+const SOFIA = { hand: 1, hem: .36, coat: '#a8482f', dark: '#3d1d1a', edge: '#d9764a', pack: ['#232b27', '#6b5a37'], hair: '#160f0e', hairLit: '#5a3320', bun: 1 };
+const LEO = { hand: 1, hem: .43, coat: '#6f8a86', dark: '#1d3237', edge: '#a7b09a', pack: ['#2b2a20', '#8a6a35'], hair: '#191412', hairLit: '#6a4426' };
+
+/* ---------- cameras. Both take any course of 3 to 12 steps ---------- */
+const WARM = [255, 186, 92], PALE = [205, 232, 224], none = () => 0;
+const walk = (W, H, small) => {
+  const c = small ? W * .5 : W * .645, amp = small ? W * .23 : min(W * .11, 180), lo = small ? H * .76 : H * .9, hi = small ? H * .335 : H * .305, dN = 150;
+  // steps already walked sit close together in front; the way ahead runs out to the hills
+  const dH = 25, mid = small ? H * .585 : H * .6, steps = STEPS.map((_, i) => {
+    const side = (i - HERE) % 2 ? 1 : -1, back = (HERE - i) / max(HERE, 1), on = (i - HERE) / max(N - 1 - HERE, 1);
+    return i <= HERE ? { sx: c + side * amp * (1 + .1 * back), sy: mix(mid, lo, pow(back, .9)), d: dH * pow(.56, back) } : { sx: c + side * amp * (1 - .62 * on), sy: hi + (mid - hi) * pow(1 - on, 1.45), d: dH * pow(dN / dH, pow(on, .9)) };
+  });
+  return { f: small ? 860 : 1080, cx: c, hor: small ? H * .36 : H * .33, cam: 9, near: 5, end: 165, peak: 32, stop: dN, most: small ? 38 : 56, clear: 26, fog: 190, low: 1, sky: small ? H * .215 : H * .185, glow: W * (small ? 1.05 : .84), trees: small ? 1500 : 2600, seed: 11, least: small ? 11 : 12.500, steps,
+    knots: [{ sx: c - (HERE % 2 ? 1 : -1) * amp * 1.2, sy: H * 1.14, d: 8 }, ...steps, { sx: c - amp * .1, sy: hi - 14, d: 205 }], across: false,
+    keep: small ? (x, y, p) => y - p < 176 && x < W * .9 : (x, y, p) => x < W * .43 && y > H * .42 && p > 90,
+    shade: small ? (x, y) => ease(H * .7, H * .84, y) * .82 + ease(H * .13, H * .2, y) * (1 - ease(H * .24, H * .31, y)) * .5 : (x, y) => (1 - ease(W * .2, W * .56, x)) * ease(H * .2, H * .5, y) * .8 + ease(W * .78, W * .98, x) * ease(H * .5, H * .7, y) * .5,
+    fade: y => ease(H * .84, H, y) };
+};
+const long = (W, H, small) => {
+  const pad = small ? 92 : max(110, W * .112), steps = STEPS.map((_, i) => { const t = i / (N - 1); return { sx: pad + (W - 2 * pad) * t, sy: H * (.69 - .17 * t + sin(i * 2.1 + .6) * .026), d: 30 + sin(i * 1.7) * 3 }; });
+  return { f: small ? 760 : 940, cx: W / 2, hor: H * .4, cam: 9, near: 7, end: 120, peak: 17, stop: 1e9, most: 99, clear: 34, fog: 120, low: 2, sky: H * .36, glow: W * .8, trees: small ? 1500 : 2400, seed: 23, least: 1, steps, across: true,
+    knots: [{ sx: -60, sy: H * .72, d: 27 }, ...steps, { sx: W + 60, sy: H * .47, d: 36 }], keep: none, shade: (x, y) => ease(H * .6, H * .76, y) * .62,
+    fade: y => max(1 - ease(0, H * .4, y), ease(H * .8, H, y)) };
+};
+
+/* ---------- put the course on the land ---------- */
+const $ = s => document.querySelector(s), lands = {}; let picked = HERE;
+const say = (s, i) => `${i + 1}. ${s.name}: ` + (s.done === s.of ? `all ${s.of} activities done.` : i === HERE ? `${s.of} activities. Next is Counting with for.` : `${s.of} activities, none done yet.`);
+function build(name, el, view) {
+  const L = makeLand(el, view), { o } = L; el.querySelectorAll('.stone, .place, .tag').forEach(n => n.remove());
+  const key = i => o.across ? (o.steps[i].sx - o.cx) * o.steps[i].d / o.f : log(o.steps[i].d), sp = L.W < 1000 && innerWidth <= 1099 ? 32 : 42;
+  L.lamps = STEPS.map((s, i) => Array.from({ length: s.of }, (_, j) => {
+    let p; if (o.across) { const sx = o.steps[i].sx + (j - (s.of - 1) / 2) * sp; let x = key(i), z = o.steps[i].d; for (let n = 4; n--;) { z = L.center(x)[1] + L.half(z) + .5; x = (sx - o.cx) * z / o.f; } p = L.put(x, z); }
+    else { const side = j % 2 ? 1 : -1, row = floor(j / 2), [x, z] = L.center(key(i) + (row - (Math.ceil(s.of / 2) - 1) / 2) * .17 + (j % 2) * .03), e = max(1, o.least * z / o.f); p = L.put(x + side * (L.half(z) + .55) * mix(1, e, .7), z); p.side = -side; }
+    return { ...p, lit: j < s.done, step: i };
+  }));
+  // people: Sofia just before the next lamp, Leo a little way on
+  const me = L.center(o.across ? key(HERE) - 1.55 : HERE ? mix(key(HERE), key(HERE - 1), .47) : key(0) - .14), leoKey = mix(key(HERE), key(min(HERE + 1, N - 1)), o.across ? .44 : .46), him = L.center(leoKey);
+  L.me = L.put(...me); L.leo = L.put(...him); if (o.across) { L.me.s *= .94; L.leo.s *= .94; }
+  const carried = p => ({ ...p, sx: p.sx + .6 * p.s, x: p.x + .6, r: 1.1 });
+  const all = L.lamps.flat(), lit = all.filter(l => l.lit), tmp = document.createElement('canvas');
+  L.light(tmp, lit, WARM, 1.25); const b = L.base.getContext('2d'); b.drawImage(tmp, 0, 0, L.base.width, L.base.height);
+  L.light(el.querySelector('.carry'), [carried(L.me), carried(L.leo)], WARM, 1.5);
+  L.next = all.find(l => !l.lit); L.light(el.querySelector('.kindle'), [L.next], WARM, 1.5);
+  // crisp layer
+  const draw = L.draw = burning => {
+    const cv = el.querySelector('.things'), r = min(devicePixelRatio || 1, 2); cv.width = L.W * r; cv.height = L.H * r; const g = cv.getContext('2d'); g.scale(r, r);
+    [...all.map(l => [l.z, () => lamp(g, l, l.lit || burning && l === L.next ? 'lit' : l.step === picked && picked !== HERE ? 'pale' : 'dark')]), [L.me.z, () => walker(g, L.me, SOFIA)], [L.leo.z, () => walker(g, L.leo, LEO)]].sort((a, b) => b[0] - a[0]).forEach(x => x[1]());
+  }; draw(false);
+  const tag = (p, t) => { const n = Object.assign(document.createElement('span'), { className: 'tag', textContent: t }); n.style.cssText = `left:${p.sx}px;top:${p.sy - p.s * 2.250 - 30}px`; n.setAttribute('aria-hidden', 'true'); el.append(n); };
+  tag(L.me, 'You'); tag(L.leo, 'Leo');
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button'), ls = L.lamps[i], cxs = ls.reduce((a, l) => a + l.sx, 0) / ls.length, low = max(...ls.map(l => l.sy)); b.type = 'button'; b.dataset.step = i;
+    if (o.across) {
+      const w = min(190, (L.W - 40) / N - 6), t = min(...ls.map(l => l.sy - l.s * 2.3)); b.className = 'place'; b.style.cssText = `left:${cxs - w / 2}px;width:${w}px;top:${t}px;height:${low - t + 92 + (w < 150 ? 20 : 0)}px`;
+      b.innerHTML = `<span class="n"></span><span class="c">${s.done} of ${s.of} done</span>`; b.firstChild.textContent = `${i + 1} ${s.name}`; b.style.justifyContent = 'flex-start'; b.style.paddingTop = `${low - t + 30}px`;
+    } else { b.className = 'stone'; const by = [...ls].sort((a, b) => a.sx - b.sx), l = by[0].sx - by[0].s * .1, r = by.at(-1).sx + by.at(-1).s * .1, left = (i - HERE) % 2 === 0 && l > 34, foot = (left ? by[0] : by.at(-1)).sy; b.style.cssText = (left ? `right:${L.W - l + 4}px;flex-direction:row-reverse` : `left:${min(r + 6, L.W - 40)}px`) + `;top:${foot - 29}px`; b.innerHTML = `${i + 1}<em></em>`; b.lastChild.textContent = s.name; b.setAttribute('aria-label', `Step ${i + 1}, ${s.name}, ${s.done} of ${s.of} done`); }
+    b.onclick = () => { choose(i); if (o.across && L.W > innerWidth) $('#reach').scrollTo({ left: o.steps[i].sx - innerWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; el.append(b);
+  });
+  return L;
+}
+function choose(i) {
+  picked = i; document.querySelectorAll('[data-step]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === i)); $('#inside').textContent = say(STEPS[i], i);
+  for (const L of Object.values(lands)) { L.draw(false); const cv = L.el.querySelector('.picked'); cv.classList.remove('on'); clearTimeout(L.wait); L.wait = setTimeout(() => { L.light(cv, L.lamps[i], PALE, i === HERE ? .8 : 1.5); cv.classList.add('on'); }, 90); }
+}
+function kindle(on) { for (const L of Object.values(lands)) { L.el.querySelector('.kindle').classList.toggle('on', on); L.draw(on); } }
+
+/* ---------- lists ---------- */
+$('#week').innerHTML = WEEK.map(([d, who, now]) => `<li class="${who ? 'yes' : now ? 'now' : ''}">${d}<b>${who || (now ? 'Today' : '')}</b></li>`).join('');
+$('#skills').innerHTML = SKILLS.map(([n, now, was]) => now ? `<li><span>${n}</span><span class="trail" style="--now:${now};--was:${was}"><i class="was"></i><i class="is"></i><small><span class="sr">30 days ago </span>${was}</small></span><span class="pct">${now}%</span></li>` : `<li><span>${n}</span><span class="none">Not enough practice yet</span></li>`).join('');
+
+/* ---------- start ---------- */
+let lastW = 0, wait;
+function start() {
+  if (innerWidth === lastW) return; lastW = innerWidth; const small = innerWidth <= 1099, hero = $('#hero'), leo = $('#leo');
+  if (small) { hero.after(leo); leo.after($('#foot')); } else hero.append(leo, $('#foot'));
+  $('#long').style.width = small || N > 8 ? max(innerWidth, N * 158 + 20) + 'px' : '';
+  lands.hero = build('hero', hero, walk); hero.classList.add('ready');
+  const p = lands.hero.leo; leo.style.cssText = small ? '' : `left:${min(lands.hero.o.steps[min(HERE + 1, N - 1)].sx + 130, innerWidth - 262)}px;top:${max(p.sy - 62, ...lands.hero.lamps[min(HERE + 1, N - 1)].map(l => l.sy + 12))}px`;
+  // on a short window the lamps of the step behind would reach his words: lift them, and step 4 then shows only its number
+  const under = HERE ? max(...lands.hero.lamps[HERE - 1].map(l => l.sx)) : 0, tops = HERE ? min(...lands.hero.lamps[HERE - 1].filter(l => l.sx === under).map(l => l.sy - l.s * 2.1)) : 1e9;
+  if (!small && leo.offsetLeft < under + 8 && leo.offsetTop + 116 > tops) { leo.style.top = tops - 128 + 'px'; hero.querySelector(`[data-step="${HERE + 1}"] em`)?.remove(); }
+  choose(picked);
+  setTimeout(() => { lands.long = build('long', $('#long'), long); $('#long').classList.add('ready'); $('#reach').scrollLeft = lands.long.me.sx - innerWidth / 2 + 20; choose(picked); }, 60);
+}
+const go = $('#go'); for (const e of ['pointerenter', 'focus']) go.addEventListener(e, () => kindle(true)); for (const e of ['pointerleave', 'blur']) go.addEventListener(e, () => kindle(false));
+document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]') && !e.target.closest('.skip')) e.preventDefault(); });
+addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(start, 160); });
+requestAnimationFrame(() => setTimeout(() => { const t = performance.now(); start(); document.documentElement.dataset.ms = Math.round(performance.now() - t); }));
+</script>
+</body>
+</html>
