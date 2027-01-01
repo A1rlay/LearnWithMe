@@ -102,7 +102,7 @@ export function QuizScreen(p: {
     onFinish();
   }
 
-  const count = `Question ${at + 1} of ${total}`;
+  const count = round.practice ? `Practice, ${at + 1} of ${total}` : `Question ${at + 1} of ${total}`;
   const hint = mark === null ? hintOf(question) : null;
   const hintShort = hint !== null && hintOpen && isShort(hint) ? hint : null;
   const hintLong = hint !== null && hintOpen && !isShort(hint) ? hint : null;

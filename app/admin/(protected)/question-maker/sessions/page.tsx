@@ -57,9 +57,10 @@ export default async function QMSessionsPage({ searchParams }: Props) {
       ) : (
         <div className="flex flex-col gap-3">
           {sessions.map((session, idx) => {
-            const total = session.answers.length;
+            const scored = session.answers.filter((a) => a.question.type !== "FLASHCARD");
+            const total = scored.length;
             const correct = session.answers.filter((a) => a.isCorrect === true).length;
-            const pending = session.answers.filter((a) => a.isCorrect === null).length;
+            const pending = scored.filter((a) => a.isCorrect === null).length;
 
             return (
               <Link

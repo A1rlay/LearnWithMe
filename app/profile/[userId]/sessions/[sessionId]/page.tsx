@@ -117,7 +117,12 @@ export default async function ProfileSessionPage({ params }: Props) {
                     Incorrect
                   </span>
                 )}
-                {answer.isCorrect === null && isStaff && (
+                {answer.isCorrect === null && answer.question.type === "FLASHCARD" && (
+                  <span className="shrink-0 rounded-full bg-surface-3 px-3 py-1.5 text-xs font-bold text-muted">
+                    Self-rated
+                  </span>
+                )}
+                {answer.isCorrect === null && answer.question.type !== "FLASHCARD" && isStaff && (
                   <span className="shrink-0 rounded-full bg-warning/20 px-3 py-1.5 text-xs font-bold text-warning">
                     Pending review
                   </span>
