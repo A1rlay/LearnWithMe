@@ -22,3 +22,8 @@ Near-black blue-grey (#0B0C10), near-identical 20px-radius cards with hairline b
 - C is rejected: no marigold field, no ivory 3D tiles, no extra-wide heavy type, no paper note, no bottle-green desk. Delete its ideas, do not soften them.
 - A and B are both liked. Mix: **B is the place, A is the moon.** The course stays the lamp-lit path at night with both people on it. The week's form from A (two sets of glass bands, one set per person, closing as each practises) hangs over that land as its moon and is the light source: apricot from the learner's side, green from the buddy's.
 - Color meaning, everywhere: apricot = you, green = your buddy.
+
+## Approved (owner, 2027-01-01)
+`mock/directions/d/index.html` and `d/quiz.html` are the look for the whole app. Directions A, B and C are superseded.
+- Quizzes show right or wrong after each answer; an answer is final once given.
+- Multiple-choice questions get an optional "why" written by the expert.
