@@ -1,18 +1,20 @@
 import Link from "next/link";
 
 import { LogoMark } from "@/components/brand/logo";
+import { LearnerHome } from "@/components/home/learner-home";
 import { SubjectsGrid } from "@/components/subjects/subjects-grid";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/session";
-import { getMyOnlySubject, needsOnboarding } from "@/server/data/me";
+import { needsOnboarding } from "@/server/data/me";
+import { getToday } from "@/server/data/today";
 import { getVisibleSubjects } from "@/server/data/subjects";
 
 export default async function HomePage() {
-  const [subjects, session] = await Promise.all([getVisibleSubjects(), getSession()]);
+  const session = await getSession();
   if (session && (await needsOnboarding(session.userId))) redirect("/welcome");
-  const mine = session ? await getMyOnlySubject(session.userId) : null;
-  const firstName = session?.name.split(" ")[0];
+  if (session) return <LearnerHome today={await getToday(session.userId)} name={session.name} />;
+  const subjects = await getVisibleSubjects();
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 pb-24 pt-14 sm:px-6 sm:pt-20">
@@ -22,41 +24,20 @@ export default async function HomePage() {
           <LogoMark size={14} /> Learn from people, not just content
         </span>
         <h1 className="max-w-3xl font-display text-5xl leading-[1.02] tracking-tight text-fg sm:text-7xl">
-          {firstName ? (
-            <>
-              Welcome back, <span className="italic text-accent-text">{firstName}</span>.
-              <br />
-              What are we learning today?
-            </>
-          ) : (
-            <>
-              Learn <span className="italic text-accent-text">with</span> people who love
-              teaching what they know.
-            </>
-          )}
+          Learn <span className="italic text-accent-text">with</span> people who love
+          teaching what they know.
         </h1>
         <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
           Every subject is taught by an expert. Practise with short videos, quizzes and speaking
           drills. Each one trains a specific skill, and your skill chart shows how you grow.
         </p>
         <div className="flex flex-wrap gap-3">
-          {mine && (
-            <Link href={`/subjects/${mine.id}`} className="btn btn-primary px-6 py-3">
-              Continue {mine.name}
-            </Link>
-          )}
-          <a href="#subjects" className={`btn ${mine ? "btn-ghost" : "btn-primary"} px-6 py-3`}>
+          <a href="#subjects" className="btn btn-primary px-6 py-3">
             Browse subjects
           </a>
-          {session ? (
-            <Link href="/me" className="btn btn-ghost px-6 py-3">
-              See my skills
-            </Link>
-          ) : (
-            <Link href="/signup" className="btn btn-ghost px-6 py-3">
-              Join free with just a username
-            </Link>
-          )}
+          <Link href="/signup" className="btn btn-ghost px-6 py-3">
+            Join free with just a username
+          </Link>
         </div>
       </section>
 
