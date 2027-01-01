@@ -10,6 +10,11 @@ import type {
   QMQuestionType,
 } from "@/server/data/question-maker";
 
+import { NewTypeFields } from "@/components/admin/qm-new-type-fields";
+import { Spinner } from "@/components/ui/spinner";
+import { PROMPT_EXAMPLE, QM_TYPE_LABEL, QM_TYPES } from "@/lib/qm-labels";
+import { isNewType } from "@/lib/qm-schemas";
+
 const inputClass =
   "field";
 
@@ -49,34 +54,45 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
   const classifierData = defaults?.type === "CLASSIFIER" ? (defaults.data as ClassifierData) : null;
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6 card p-8">
+    <form onSubmit={onSubmit} className="flex flex-col gap-6 card p-5 sm:p-8">
       <input type="hidden" name="type" value={type} />
 
       {/* Type selector */}
       <div className="flex flex-col gap-2">
-        <span className={labelClass}>Question type <span className="text-accent-text">*</span></span>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(["MULTIPLE_OPTION", "OPEN_ANSWER", "MATCHER", "CLASSIFIER"] as QMQuestionType[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setType(t)}
-              className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors ${
-                type === t
-                  ? "border-accent-text bg-accent text-on-accent"
-                  : "border-line-strong text-muted hover:border-fg hover:text-fg"
-              }`}
-            >
-              {t === "MULTIPLE_OPTION" ? "Multiple option" : t === "OPEN_ANSWER" ? "Open answer" : t === "MATCHER" ? "Matcher" : "Classifier"}
-            </button>
-          ))}
-        </div>
+        <span id="type-label" className={labelClass}>Question type <span className="text-accent-text">*</span></span>
+        {defaults ? (
+          <>
+            <p className="text-base font-semibold text-fg">{QM_TYPE_LABEL[type]}</p>
+            <p className="text-sm text-muted">To change the type, delete this question and add a new one.</p>
+          </>
+        ) : (
+          <div role="group" aria-labelledby="type-label" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {QM_TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={type === t}
+                onClick={() => {
+                  setType(t);
+                  setError(null);
+                }}
+                className={`press rounded-xl border px-3 py-3 text-sm font-semibold ${
+                  type === t
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line-strong text-muted hover:border-fg hover:text-fg"
+                }`}
+              >
+                {QM_TYPE_LABEL[t]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Prompt */}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="prompt" className={labelClass}>Prompt <span className="text-accent-text">*</span></label>
-        <textarea id="prompt" name="prompt" rows={4} defaultValue={defaults?.prompt} required className={inputClass} />
+        <textarea id="prompt" name="prompt" rows={4} defaultValue={defaults?.prompt} required className={inputClass} placeholder={PROMPT_EXAMPLE[type]} />
         <p className="text-xs text-subtle">For code, put ``` on its own line before and after it.</p>
       </div>
       <label className="flex flex-col gap-1.5">
@@ -89,11 +105,12 @@ export function QMQuestionForm({ action, defaults, submitLabel }: Props) {
       {type === "OPEN_ANSWER" && <OpenAnswerFields defaults={oaData ?? undefined} />}
       {type === "MATCHER" && <MatcherFields defaults={matcherData ?? undefined} />}
       {type === "CLASSIFIER" && <ClassifierFields defaults={classifierData ?? undefined} />}
+      {isNewType(type) && <NewTypeFields key={type} type={type} data={defaults?.data ?? null} />}
 
       <div className="flex flex-col gap-3 pt-2">
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <button type="submit" disabled={pending} className="btn btn-primary">
-          {submitLabel}
+        <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary">
+          {pending ? <><Spinner /> Saving…</> : submitLabel}
         </button>
       </div>
     </form>
