@@ -97,7 +97,7 @@
 .next[aria-disabled="true"] svg { transform: none; }
 
 /* results */
-.done { width: var(--col); margin: 0 auto; padding: 48px 0 72px; }
+.done { --col: min(700px, 100vw - 40px); width: var(--col); margin: 0 auto; padding: 48px 0 72px; }
 .done h1 { font-size: 40px; line-height: 1.05; font-weight: 500; letter-spacing: -0.028em; text-wrap: balance; outline: none; }
 .sum { margin-top: 12px; font-size: 20px; line-height: 1.4; color: var(--lwm-muted); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }

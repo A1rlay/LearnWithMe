@@ -40,6 +40,14 @@ function waitOf(waiting: number): string | null {
   return waiting === 1 ? "1 answer waits for your expert." : `${waiting} answers wait for your expert.`;
 }
 
+/** On a miss, a multiple choice question shows its right option without the letter. */
+function missAnswer(question: QMQuestionDetail): string[] {
+  if (question.type === "MULTIPLE_OPTION" && "correctIndex" in question.data) {
+    return yourAnswer(question, question.data.correctIndex);
+  }
+  return revealAnswer(question).lines;
+}
+
 export function QuizResults(p: {
   title: string; subjectId: string; questions: QMQuestionDetail[]; round: Round;
   next: { id: string; title: string } | null;
@@ -103,7 +111,7 @@ export function QuizResults(p: {
           const verdict = mark === null ? null : verdictOf(mark);
           const reason = mark === null ? null : feedback(question, mark).reason;
           const given = yourAnswer(question, round.answers[i]);
-          const reveal = mark === "miss" ? revealAnswer(question).lines : [];
+          const reveal = mark === "miss" ? missAnswer(question) : [];
           return (
             <li key={question.id} className={c.item}>
               {verdict !== null && (

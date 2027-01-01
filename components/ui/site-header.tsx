@@ -27,7 +27,7 @@ export async function SiteHeader() {
       <MobileTabbar unread={unread} requests={requests} isStaff={isStaff} />
     )}
     <header className="site-header sticky top-0 z-40 border-b border-line bg-canvas">
-      <div className="flex h-16 items-center justify-between gap-4 px-[clamp(1.25rem,5vw,4.5rem)]">
+      <div className="flex h-16 items-center justify-between gap-4 px-edge">
         <Link href="/" aria-label="Learn With Me home" className="shrink-0">
           <Wordmark />
         </Link>

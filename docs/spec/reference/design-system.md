@@ -32,6 +32,7 @@ A calm night around one rich thing: the week is a moon of two halves, yours and 
   --font-serif: var(--font-commissioner), "Segoe UI", ui-sans-serif, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --breakpoint-wide: 77.5rem;
+  --spacing-edge: clamp(1.25rem, 5vw, 4.5rem);
   --radius-card: 0.875rem;
   --shadow-card: var(--lwm-shadow-card);
   --shadow-glow: var(--lwm-shadow-glow);
